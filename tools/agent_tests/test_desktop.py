@@ -32,7 +32,7 @@ def default_runtime_at(folder):
 class Bridge(TestCase):
     def setUp(self):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory(prefix='共用 设置 ')))
-        self.folder = self.root / 'roaming' / 'VideoDownloader'
+        self.folder = self.root / 'roaming' / 'FetchDeck'
         self.folder.mkdir(parents=True)
         self.runtime = Runtime(self.root / 'home', self.root / 'fallback', (), desktop=self.folder)
 
@@ -101,7 +101,7 @@ class Bridge(TestCase):
         with mock.patch.object(Path, 'home', return_value=user), mock.patch('app.single_instance.is_standard', return_value=True), \
                 mock.patch.dict(os.environ, APPDATA=str(self.folder.parent)):
             runtime = default_runtime()
-            self.assertEqual((runtime.home, runtime.desktop), (moved.resolve() / '.link-downloader', self.folder))
+            self.assertEqual((runtime.home, runtime.desktop), (moved.resolve() / '.fetchdeck', self.folder))
             with mock.patch.dict(os.environ):
                 runtime.prepare()
             self.assertEqual(Store(runtime).recent()['jobs'], [])
@@ -110,8 +110,8 @@ class Bridge(TestCase):
             done.write_bytes(b'x')
             report, = verify_files([{'path': str(done), '_stamp': identity(done)}])
             self.assertEqual((report['availability'], report['path']),
-                             ('available', r'%USERPROFILE%\Downloads\链接解析下载器\AI 下载\下载 - 样品\视频.mp4'))
-            self.junction(moved / '.link-downloader')               # 记录自己的文件夹是链接的，照旧不用
+                             ('available', r'%USERPROFILE%\Downloads\FetchDeck\AI 下载\下载 - 样品\视频.mp4'))
+            self.junction(moved / '.fetchdeck')               # 记录自己的文件夹是链接的，照旧不用
             with self.assertRaises(Problem):
                 default_runtime().prepare()
 
@@ -164,7 +164,7 @@ class Bridge(TestCase):
             self.assertTrue(desktop.app_open(self.folder, ask=True))
             self.assertTrue(instance.ai_requested())
             self.assertFalse(instance.ai_requested())
-            other = self.root / 'roaming2' / 'VideoDownloader'
+            other = self.root / 'roaming2' / 'FetchDeck'
             self.assertFalse(desktop.app_open(other))
             with ThreadPoolExecutor(1) as again:         # 又点了一次软件图标：不能把请求抢走
                 second = again.submit(SingleInstance, name_for(str(self.folder))).result(5)

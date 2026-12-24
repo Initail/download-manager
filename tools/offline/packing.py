@@ -83,7 +83,7 @@ class BuildReleaseTest(unittest.TestCase):
         for path, data in self.files.items():
             (root / path).parent.mkdir(parents=True, exist_ok=True)
             (root / path).write_bytes(data.encode())
-        self.keep = ['dist/installer/previous.zip', 'dist/链接解析下载器/config.json', 'build/任务一/我的文件.txt']
+        self.keep = ['dist/installer/previous.zip', 'dist/FetchDeck/config.json', 'build/任务一/我的文件.txt']
         for name in self.keep:
             (root / name).parent.mkdir(parents=True, exist_ok=True)
             (root / name).write_bytes(name.encode())
@@ -179,7 +179,7 @@ class BuildReleaseTest(unittest.TestCase):
         # 模拟检查通过，确保能走到写入前的同名检查。
         config = app / 'config.json'
         (app / mpz.EXE_NAME).write_bytes(b'app')
-        program = base / 'installer' / 'LinkDownloader-1.2.3-windows.zip'
+        program = base / 'installer' / 'FetchDeck-1.2.3-windows.zip'
         temp = Path(str(program) + '.tmp')
         for path in [program, temp]:
             path.write_bytes(b'mine')
@@ -239,7 +239,7 @@ class BuildReleaseTest(unittest.TestCase):
                                           + (b'Inno Setup Setup Data' if complete else b''))
                     else:
                         with zipfile.ZipFile(name, 'w') as z:
-                            member = 'assets' if name == apk else '链接解析下载器/_internal'
+                            member = 'assets' if name == apk else 'FetchDeck/_internal'
                             z.writestr(member + '/build-info.txt', stamp)
                             if complete and with_texts:
                                 for key in ('common', 'android' if name == apk else 'windows'):
@@ -261,10 +261,10 @@ class BuildReleaseTest(unittest.TestCase):
                                              'lib/arm64-v8a/libpanengine.so']:
                                     z.writestr(item, b'data')
                             elif complete:
-                                for item in ['LinkDownloader.exe', 'LinkDownloaderMCP.exe', '_internal/pan-engine.exe',
+                                for item in ['FetchDeck.exe', 'FetchDeckMCP.exe', '_internal/pan-engine.exe',
                                              'ffmpeg/ffmpeg.exe', 'ffmpeg/ffprobe.exe']:
                                     if item != skip:
-                                        z.writestr('链接解析下载器/' + item, b'data')
+                                        z.writestr('FetchDeck/' + item, b'data')
                 current = 'a' * 40 + ' 2026-12-15T12:30:00Z aaaaaaaa-12345678'
                 self.assertLessEqual(len(pack.FOLDER_NAME + ' ' + pack.setup_stamp(current)), 60)
                 fake(current)
@@ -275,7 +275,7 @@ class BuildReleaseTest(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, 'notices/common.txt'):
                         pack.verify(name, current)
                 if name == portable:
-                    fake(current, complete=True, skip='LinkDownloaderMCP.exe')
+                    fake(current, complete=True, skip='FetchDeckMCP.exe')
                     with self.assertRaisesRegex(ValueError, '不完整'):
                         pack.verify(name, current)
                 fake(current, complete=True)

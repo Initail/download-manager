@@ -2,6 +2,7 @@
 import os
 import re
 import shutil
+import sys
 import time
 from .. import runtime_update, core
 from ..config import ROOT, exe_name, ffmpeg_dir
@@ -75,6 +76,12 @@ def _find_js_runtimes(verify=True):
             runtimes[name] = {'path': bundled}
         elif shutil.which(name):
             runtimes[name] = {}
+        elif sys.platform == 'darwin':
+            # Finder 启动的 .app 不继承终端里的 Homebrew 路径。
+            for folder in ('/opt/homebrew/bin', '/usr/local/bin'):
+                if path := shutil.which(name, path=folder):
+                    runtimes[name] = {'path': path}
+                    break
     return runtimes
 
 

@@ -1,4 +1,4 @@
-"""Windows：去掉系统标题栏，界面一直铺到窗口顶部（像 Claude 桌面 App），右上角自己画最小化 / 最大化 / 关闭。
+"""Windows：去掉系统标题栏，界面一直铺到窗口顶部，右上角自己画最小化 / 最大化 / 关闭。
 
 做法：保留系统窗口边框（拖边缘改大小、贴边分屏、窗口阴影和动画都还在），只在 WM_NCCALCSIZE 里把顶部的标题栏去掉；
 WM_NCHITTEST 里告诉系统：顶部 TITLE_H 高度内的空白处是「标题栏」（可以拖动窗口、双击最大化），最上面几个像素可以拖动改高度。
@@ -13,7 +13,7 @@ from PySide6.QtWidgets import QAbstractButton, QAbstractSpinBox, QComboBox, QHBo
 
 from .theme import c
 
-TITLE_H = 36            # 顶部可以拖动窗口的高度（逻辑像素）：和 Claude 桌面 App 主窗口的标题栏一样高
+TITLE_H = 36            # 顶部可以拖动窗口的高度（逻辑像素）：和 桌面端 桌面 App 主窗口的标题栏一样高
 BTN_W = 46
 CAPTION_W = BTN_W * 3   # 右上角三个窗口按钮占的宽度：放在标题栏这一行的页面按钮要让开这一段
 

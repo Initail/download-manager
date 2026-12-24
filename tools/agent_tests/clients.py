@@ -1,7 +1,7 @@
 """手动运行：用本机真的 Codex、Claude Code 连一遍助手。不启动模型轮次，不替客户端授权，不接入日常账号。
 
     python -m tools.agent_tests.clients --codex <codex.exe> --claude <claude.exe>
-加 --exe <LinkDownloaderMCP.exe> 时改连打包好的程序，只核对发现、连接和共用设置，不下载。
+加 --exe <FetchDeckMCP.exe> 时改连打包好的程序，只核对发现、连接和共用设置，不下载。
 """
 import argparse
 import asyncio
@@ -93,11 +93,11 @@ class Codex:
         raise RuntimeError('客户端连接提前结束。')
 
     async def discover(self, folder, **thread):
-        await self.rpc('initialize', clientInfo={'name': 'link_downloader_qa', 'title': 'Local test', 'version': '1.0'},
+        await self.rpc('initialize', clientInfo={'name': 'fetchdeck_qa', 'title': 'Local test', 'version': '1.0'},
                        capabilities={'experimentalApi': True})
         self.send({'method': 'initialized'})
         skills = await self.rpc('skills/list', cwds=[str(folder)], forceReload=True)
-        assert any(s.get('name') == 'link-downloader' for ws in skills['data'] for s in ws['skills'])
+        assert any(s.get('name') == 'fetchdeck' for ws in skills['data'] for s in ws['skills'])
         start = await self.rpc('thread/start', cwd=str(folder), ephemeral=True, **{'sandbox': 'read-only', **thread})
         self.tid = start['thread']['id']
         status = await self.rpc('mcpServerStatus/list', threadId=self.tid)
@@ -207,7 +207,7 @@ async def check_claude(exe, env, project, site):
     with patch.dict(os.environ, env, clear=True):
         async with asyncio.timeout(50), ClaudeSDKClient(options) as client:
             info = await client.get_server_info()
-            assert any(s.get('name') == 'link-downloader' for s in info.get('commands', []))
+            assert any(s.get('name') == 'fetchdeck' for s in info.get('commands', []))
             for _ in range(40):
                 servers = (await client.get_mcp_status())['mcpServers']
                 server = next((s for s in servers if s['name'] == SERVER), {})
@@ -240,7 +240,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--codex', help='本机 codex.exe')
     parser.add_argument('--claude', help='本机 Claude Code 的 claude.exe，另需安装 claude-agent-sdk')
-    parser.add_argument('--exe', type=Path, help='打包好的 LinkDownloaderMCP.exe')
+    parser.add_argument('--exe', type=Path, help='打包好的 FetchDeckMCP.exe')
     args = parser.parse_args()
     if not (args.codex or args.claude) or not __debug__:
         parser.error('请指定要测试的客户端，且不要禁用断言。')

@@ -1,0 +1,5 @@
+-r requirements.txt
+cryptography==51.0.1
+keyring==25.7.0
+pyflakes==4.1.0
+Pillow==13.0.0

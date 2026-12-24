@@ -136,9 +136,9 @@ def check_installer(path):
 def check_native(archive, platform, expected):
     """只把第三方二进制与已核对的清单比对。每次重编的程序和引擎另查。"""
     mobile = platform == 'android'
-    root = '' if mobile else '链接解析下载器/'
+    root = '' if mobile else 'FetchDeck/'
     generated = ({'lib/arm64-v8a/libpanengine.so'} if mobile else
-                 {'LinkDownloader.exe', 'LinkDownloaderMCP.exe', '_internal/pan-engine.exe'})
+                 {'FetchDeck.exe', 'FetchDeckMCP.exe', '_internal/pan-engine.exe'})
     actual = {}
 
     def scan(files, parent=''):
@@ -168,7 +168,7 @@ def check_archive(path, data=None):
     data = data or check_sources()
     mobile = path.suffix == '.apk'
     platform = 'android' if mobile else 'windows'
-    prefix = 'assets/' if mobile else '链接解析下载器/_internal/'
+    prefix = 'assets/' if mobile else 'FetchDeck/_internal/'
     with ZipFile(path) as archive:
         for key in ('common', platform):
             name = prefix + 'notices/' + key + '.txt'

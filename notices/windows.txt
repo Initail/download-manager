@@ -1,4 +1,4 @@
-链接解析下载器 · Windows 随包组件
+FetchDeck · Windows 随包组件
 电脑安装包与免安装包使用同一份程序目录，安装器另用 Inno Setup。共用组件和项目的完整 GPL-3.0 文本见下方的「项目和共用组件」。
 Qt / PySide6 / shiboken6 6.12.0 · Copyright The Qt Company Ltd. and contributors · 本程序通过独立 DLL 动态使用 Qt，所列 Qt 库采用 LGPL-3.0。使用者可用接口兼容的修改版本替换这些库，可为调试相关修改而逆向工程。源码见 https://download.qt.io/archive/qt/6.12/6.12.0/ 和 https://code.qt.io/cgit/pyside/pyside-setup.git/ ，对应标记 v6.12.0。Qt 附带的第三方组件见 https://doc.qt.io/qt-6/licenses-used-in-qt.html 。
 FFmpeg 与 ffprobe 作为外部程序运行，使用共享库。本构建启用 GPL 和 version3。ffmpeg/LICENSE.txt 与 FFmpeg 源码中的 COPYING.GPLv3 相同。

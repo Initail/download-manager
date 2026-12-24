@@ -101,7 +101,7 @@ class ProxyCase(TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
-        self.desktop = self.root / 'roaming' / 'VideoDownloader'
+        self.desktop = self.root / 'roaming' / 'FetchDeck'
         self.runtime = Runtime(self.root / 'state', self.root / 'out', (), desktop=self.desktop)
         self.system({})
         self.tls = PlainTls()
@@ -320,14 +320,14 @@ class DouyinPage(ProxyCase):
     def test_profiles_left_by_a_killed_process_are_removed(self):
         """AI 工具关掉时会连带结束正在开网页的进程，它的临时资料来不及删（每份几 MB）。下次开网页时清掉，正在用的不碰"""
         base = self.runtime.home / 'isolated'
-        for name, age in (('public-page-old', 3600), ('public-page-now', 5), ('VideoDownloader', 3600)):
+        for name, age in (('public-page-old', 3600), ('public-page-now', 5), ('FetchDeck', 3600)):
             (base / name / 'Default').mkdir(parents=True)
             (base / name / 'Default' / 'Cache').write_bytes(b'x')
             os.utime(base / name, (time.time() - age,) * 2)
         with dns('93.184.216.34'), mock.patch.object(page_process, 'Channel', side_effect=OSError), \
                 self.assertRaises(Problem), page_process.open_page(self.runtime, 'x.exe', {'www.douyin.com'}):
             pass
-        self.assertEqual({p.name for p in base.iterdir()}, {'public-page-now', 'VideoDownloader'})
+        self.assertEqual({p.name for p in base.iterdir()}, {'public-page-now', 'FetchDeck'})
 
     def test_fake_address_is_pinned(self):
         with dns('198.18.0.7'):

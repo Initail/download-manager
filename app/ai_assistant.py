@@ -1,6 +1,6 @@
 """AI 助手：让 Codex、Claude Code 等 AI 工具用本软件解析和下载（MCP）。
 
-AI 工具启动的是 agent_main.py（打包后叫 LinkDownloaderMCP.exe），代码在 link_agent 里。这里是软件这一边要做的：
+AI 工具启动的是 agent_main.py（打包后叫 FetchDeckMCP.exe），代码在 link_agent 里。这里是软件这一边要做的：
 准备给 AI 工具打开的对话文件夹、给出接到别处用的命令、软件开着时替它下载、看它在下什么。界面在 settings_dialog.py。
 """
 import contextlib

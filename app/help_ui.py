@@ -32,9 +32,9 @@ def _btn(text, slot, name=''):
     return b
 
 
-def copy_qq(notify):
-    QGuiApplication.clipboard().setText(help_guide.QQ_GROUP)
-    notify(f'已复制 QQ 群号 {help_guide.QQ_GROUP}，打开 QQ →「加好友 / 群」里粘贴搜索', 'ok')
+def copy_project(notify):
+    QGuiApplication.clipboard().setText(help_guide.GITHUB)
+    notify('已复制项目地址', 'ok')
 
 
 class _Fold(ui._HoverButton):
@@ -88,7 +88,7 @@ class _Item(QWidget):
 
 
 class HelpPage:
-    """设置面板里的「新手帮助」页：最上面 QQ 群，下面搜索框，再下面几组可展开的条目（help_guide.groups）"""
+    """设置面板里的「新手帮助」页：最上面项目入口，下面搜索框，再下面几组可展开的条目（help_guide.groups）"""
 
     def __init__(self, panel, lay):
         self.panel = panel
@@ -98,10 +98,10 @@ class HelpPage:
         h = QHBoxLayout(card)
         h.setContentsMargins(16, 12, 12, 12)
         h.setSpacing(10)
-        qq = _label(f'{help_guide.QQ_TEXT}。', 'dialogText')
-        qq.setTextInteractionFlags(Qt.TextSelectableByMouse)
-        h.addWidget(qq, 1)
-        h.addWidget(_btn('复制群号', lambda: copy_qq(win.notify), 'primary'))
+        support = _label(f'{help_guide.SUPPORT_TEXT}。', 'dialogText')
+        support.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        h.addWidget(support, 1)
+        h.addWidget(_btn('复制项目地址', lambda: copy_project(win.notify), 'primary'))
         lay.addWidget(card)
         lay.addSpacing(10)
         row = QHBoxLayout()
@@ -125,7 +125,7 @@ class HelpPage:
                 lay.addWidget(it)
                 items.append(it)
             self.groups.append((head, items))
-        self.empty = _label('没有找到相关的帮助。换个词试试，或者加 QQ 群 ' + help_guide.QQ_GROUP + ' 问问。', 'rowDesc')
+        self.empty = _label('没有找到相关的帮助。请换个词试试。', 'rowDesc')
         self.empty.hide()
         lay.addSpacing(8)
         lay.addWidget(self.empty)

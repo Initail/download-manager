@@ -1,7 +1,7 @@
-"""界面主题：向 Claude 应用看齐的暖色调浅色 / 深色主题。
+"""界面主题：FetchDeck 冷灰与青绿色浅色 / 深色主题。
 
 - 颜色全部是「令牌」（P['text']、P['surface'] …），样式表和自绘控件都从这里取色，切换深浅色只要重新 apply()。
-- 中文用微软雅黑；英文正文 VDSans、标题 VDSerif（程序自带的开源字体，最接近 Claude 的字体）。
+- 中文用微软雅黑；英文正文 VDSans、标题 VDSerif（程序自带的开源字体）。
 - 带透明度的颜色写成 Qt 的 #AARRGGBB，样式表和 QColor 都认。
 """
 import os
@@ -18,45 +18,45 @@ def _a(hex_rgb, alpha):
     return f'#{round(alpha * 255):02x}{hex_rgb[1:]}'
 
 
-# 颜色参照 Claude 官方应用的新版（v2）配色（官方桌面 App 的界面文件里的颜色变量）。
+# FetchDeck 跨端颜色（官方桌面 App 的界面文件里的颜色变量）。
 # panel：设置面板这类浮在页面上的大面板（深色下比页面亮一档，和官方一样）。
 LIGHT = {
-    # 页面 #fcfcfb、侧边栏 #fafaf9：和官方桌面 App 一样，侧边栏几乎和页面同色，只靠一条细线分开
-    'bg': '#fcfcfb', 'sidebar': '#fafaf9', 'surface': '#ffffff', 'field': '#ffffff', 'menu': '#ffffff', 'panel': '#ffffff',
-    'subtle': '#f3f3f0', 'chip': '#f6f6f4',
-    'hover': _a('#1e1e1d', 0.05), 'press': _a('#1e1e1d', 0.09), 'selected': '#efeeea', 'menu_hover': '#f3f3f0',
-    'border': _a('#1e1e1d', 0.11), 'border_strong': _a('#1e1e1d', 0.20), 'border_focus': _a('#1e1e1d', 0.38),
-    'text': '#131313', 'text2': '#383835', 'text3': '#7b7974', 'text4': '#a5a49a',
-    'brand': '#d97757', 'accent': '#c6613f', 'accent_hover': '#b45636', 'accent_press': '#9f4b2f',
-    'accent_off': '#e9b9a7', 'on_accent': '#ffffff', 'tint_accent': _a('#d97757', 0.13),
-    'primary': '#131313', 'primary_hover': '#2c2c2a', 'on_primary': '#f9f9f7', 'primary_off': '#d2d1c7',
+    # 页面 #ffffff、侧边栏 #f4f6f8：和官方桌面 App 一样，侧边栏几乎和页面同色，只靠一条细线分开
+    'bg': '#ffffff', 'sidebar': '#f4f6f8', 'surface': '#ffffff', 'field': '#ffffff', 'menu': '#ffffff', 'panel': '#ffffff',
+    'subtle': '#eef2f5', 'chip': '#f5f7f9',
+    'hover': _a('#192536', 0.05), 'press': _a('#192536', 0.09), 'selected': '#dfe9ec', 'menu_hover': '#eef2f5',
+    'border': _a('#192536', 0.11), 'border_strong': _a('#192536', 0.20), 'border_focus': _a('#192536', 0.38),
+    'text': '#121b26', 'text2': '#344252', 'text3': '#596979', 'text4': '#8495a5',
+    'brand': '#00877f', 'accent': '#00766f', 'accent_hover': '#00625f', 'accent_press': '#005351',
+    'accent_off': '#a5cec9', 'on_accent': '#ffffff', 'tint_accent': _a('#00877f', 0.13),
+    'primary': '#121b26', 'primary_hover': '#293849', 'on_primary': '#f5f8fa', 'primary_off': '#cad5dd',
     'ok': '#3f7a2e', 'tint_ok': _a('#4f8a3a', 0.14), 'err': '#c0392f', 'tint_err': _a('#d03b3b', 0.11),
     'warn': '#9a6a12', 'info': '#256abf', 'tint_info': _a('#2370cd', 0.12),
-    'track': '#e7e6e1', 'scroll': _a('#1e1e1d', 0.18), 'scroll_hover': _a('#1e1e1d', 0.32),
-    # Claude 款滚动条（ui.FluentBar / ui.FluentStyle，侧边栏和各页面都用）：官方 App 样式表里的
-    # scrollbar-color = hsla(--border-300 / 35%)，--border-300 浅色是 #1e1e1d、深色是 #e0e0e0（在 #1f1f1f 的侧边栏上正好是截图里的 #626262）
-    'side_scroll': _a('#1e1e1d', 0.35), 'side_scroll_hover': _a('#1e1e1d', 0.47), 'side_scroll_press': _a('#1e1e1d', 0.58),
-    'scrim': _a('#131313', 0.32), 'shadow': _a('#20201f', 0.10), 'selection': _a('#d97757', 0.28),
-    'tooltip': '#131313', 'on_tooltip': '#f9f9f7', 'avatar': '#c6613f',
+    'track': '#d9e1e8', 'scroll': _a('#192536', 0.18), 'scroll_hover': _a('#192536', 0.32),
+    # 桌面 款滚动条（ui.FluentBar / ui.FluentStyle，侧边栏和各页面都用）：官方 App 样式表里的
+    # scrollbar-color = hsla(--border-300 / 35%)，--border-300 浅色是 #192536、深色是 #e0e0e0（在 #171e26 的侧边栏上正好是截图里的 #626262）
+    'side_scroll': _a('#192536', 0.35), 'side_scroll_hover': _a('#192536', 0.47), 'side_scroll_press': _a('#192536', 0.58),
+    'scrim': _a('#121b26', 0.32), 'shadow': _a('#20201f', 0.10), 'selection': _a('#00877f', 0.28),
+    'tooltip': '#121b26', 'on_tooltip': '#f5f8fa', 'avatar': '#00766f',
 }
 
-# 深色：从官方桌面 App 的截图取色——页面 #191919，侧边栏 #1f1f1f（只比页面亮一点点），侧边栏选中项 #404040；
+# 深色：从官方桌面 App 的截图取色——页面 #101419，侧边栏 #171e26（只比页面亮一点点），侧边栏选中项 #293e46；
 # 卡片 / 输入框 / 菜单在页面色上逐级变亮
 DARK = {
-    'bg': '#191919', 'sidebar': '#1f1f1f', 'surface': '#1f1f1f', 'field': '#222222', 'menu': '#2a2a2a', 'panel': '#1f1f1f',
-    'subtle': '#242424', 'chip': '#1f1f1f',
-    'hover': _a('#ffffff', 0.06), 'press': _a('#ffffff', 0.10), 'selected': '#404040', 'menu_hover': '#383838',
+    'bg': '#101419', 'sidebar': '#171e26', 'surface': '#171e26', 'field': '#1b242e', 'menu': '#212b36', 'panel': '#171e26',
+    'subtle': '#202a36', 'chip': '#171e26',
+    'hover': _a('#ffffff', 0.06), 'press': _a('#ffffff', 0.10), 'selected': '#293e46', 'menu_hover': '#2c3945',
     'border': _a('#ffffff', 0.10), 'border_strong': _a('#ffffff', 0.17), 'border_focus': _a('#ffffff', 0.32),
-    'text': '#f9f9f7', 'text2': '#c3c2b7', 'text3': '#97958d', 'text4': '#6d6b67',
-    'brand': '#d97757', 'accent': '#c6613f', 'accent_hover': '#d9704c', 'accent_press': '#b45636',
-    'accent_off': '#5a3628', 'on_accent': '#ffffff', 'tint_accent': _a('#d97757', 0.18),
-    'primary': '#f9f9f7', 'primary_hover': '#e1e0d9', 'on_primary': '#131313', 'primary_off': '#454442',
+    'text': '#f5f8fa', 'text2': '#c5d0da', 'text3': '#9bafc1', 'text4': '#738393',
+    'brand': '#00877f', 'accent': '#00766f', 'accent_hover': '#00928a', 'accent_press': '#00625f',
+    'accent_off': '#255456', 'on_accent': '#ffffff', 'tint_accent': _a('#00877f', 0.18),
+    'primary': '#f5f8fa', 'primary_hover': '#e1e0d9', 'on_primary': '#121b26', 'primary_off': '#454442',
     'ok': '#8cc26a', 'tint_ok': _a('#4f8a3a', 0.28), 'err': '#eb6263', 'tint_err': _a('#d03b3b', 0.24),
     'warn': '#dcaa4f', 'info': '#5598e7', 'tint_info': _a('#2370cd', 0.24),
     'track': '#2c2c2c', 'scroll': _a('#ffffff', 0.16), 'scroll_hover': _a('#ffffff', 0.30),
     'side_scroll': _a('#e0e0e0', 0.35), 'side_scroll_hover': _a('#e0e0e0', 0.47), 'side_scroll_press': _a('#e0e0e0', 0.58),
-    'scrim': _a('#000000', 0.55), 'shadow': _a('#000000', 0.45), 'selection': _a('#d97757', 0.38),
-    'tooltip': '#f9f9f7', 'on_tooltip': '#131313', 'avatar': '#c6613f',
+    'scrim': _a('#000000', 0.55), 'shadow': _a('#000000', 0.45), 'selection': _a('#00877f', 0.38),
+    'tooltip': '#f5f8fa', 'on_tooltip': '#121b26', 'avatar': '#00766f',
 }
 
 # 纯黑（OLED）：背景 #000000（OLED 屏上黑色部分不发光、更省电），针对纯黑的几个毛病做了处理：
@@ -72,15 +72,15 @@ OLED = {
     'hover': _a('#ffffff', 0.06), 'press': _a('#ffffff', 0.10), 'selected': '#1e1e1e', 'menu_hover': '#262626',
     'border': _a('#ffffff', 0.12), 'border_strong': _a('#ffffff', 0.20), 'border_focus': _a('#ffffff', 0.36),
     'text': '#e2e1dc', 'text2': '#b5b3ab', 'text3': '#8e8c85', 'text4': '#64625d',
-    'brand': '#d97757', 'accent': '#c6613f', 'accent_hover': '#d26e4c', 'accent_press': '#b45636',
-    'accent_off': '#4d2f24', 'on_accent': '#f4f3ef', 'tint_accent': _a('#d97757', 0.16),
+    'brand': '#00877f', 'accent': '#00766f', 'accent_hover': '#008e86', 'accent_press': '#00625f',
+    'accent_off': '#194142', 'on_accent': '#f4f3ef', 'tint_accent': _a('#00877f', 0.16),
     'primary': '#d9d8d2', 'primary_hover': '#e6e5e0', 'on_primary': '#121212', 'primary_off': '#3a3936',
     'ok': '#93b885', 'tint_ok': _a('#4f8a3a', 0.22), 'err': '#e07a72', 'tint_err': _a('#d03b3b', 0.20),
     'warn': '#d6ad62', 'info': '#86aee0', 'tint_info': _a('#2370cd', 0.20),
-    'track': '#242424', 'scroll': _a('#ffffff', 0.14), 'scroll_hover': _a('#ffffff', 0.26),
+    'track': '#202a36', 'scroll': _a('#ffffff', 0.14), 'scroll_hover': _a('#ffffff', 0.26),
     'side_scroll': _a('#e0e0e0', 0.35), 'side_scroll_hover': _a('#e0e0e0', 0.47), 'side_scroll_press': _a('#e0e0e0', 0.58),
-    'scrim': _a('#000000', 0.72), 'shadow': _a('#000000', 0.60), 'selection': _a('#d97757', 0.34),
-    'tooltip': '#e2e1dc', 'on_tooltip': '#121212', 'avatar': '#c6613f',
+    'scrim': _a('#000000', 0.72), 'shadow': _a('#000000', 0.60), 'selection': _a('#00877f', 0.34),
+    'tooltip': '#e2e1dc', 'on_tooltip': '#121212', 'avatar': '#00766f',
 }
 
 P = dict(LIGHT)          # 当前主题的颜色
@@ -98,12 +98,12 @@ PLATFORM_COLORS = {
 STATUS_ROLE = {'running': 'brand', 'merging': 'info', 'done': 'ok', 'exists': 'ok', 'failed': 'err',
                'paused': 'text3', 'canceled': 'text4', 'queued': 'text3'}
 
-# 字体和 Claude 应用一样：中文一律用系统黑体（微软雅黑），英文正文用 VDSans、标题用 VDSerif（最接近 Claude 的开源字体）。
-# Claude 的「周一快乐，Moyer」就是中文黑体 + 英文衬线。
+# 字体和 桌面 应用一样：中文一律用系统黑体（微软雅黑），英文正文用 VDSans、标题用 VDSerif。
+# 桌面 的「周一快乐，小林」就是中文黑体 + 英文衬线。
 SERIF = 'VDSerif'
 LATIN = 'VDSans'
-DEFAULT_SANS = SANS = 'Microsoft YaHei UI'
-MONO = 'Consolas'
+DEFAULT_SANS = SANS = 'PingFang SC' if sys.platform == 'darwin' else 'Microsoft YaHei UI'
+MONO = 'Menlo' if sys.platform == 'darwin' else 'Consolas'
 
 # 字体设置（设置 → 字体）：整体字号、侧边栏字号（在整体的基础上再调）、自选字体。启动时由 set_font_prefs 设好，改了要重启。
 FONT = {'scale': 1.0, 'side': 1.0, 'latin': '', 'cjk': '', 'serif': ''}
@@ -198,7 +198,7 @@ def load_fonts():
         SERIF = 'Georgia'
     if 'VDSans' not in fams:
         LATIN = 'Segoe UI'
-    # 设置里选了电脑上装的字体（比如自己装的 Anthropic Sans）：装了才用，卸掉了就退回默认
+    # 设置里选了电脑上装的字体（比如自己装的 Inter）：装了才用，卸掉了就退回默认
     global SANS
     installed = set(QFontDatabase.families())
     if FONT['latin'] in installed:
@@ -319,9 +319,9 @@ QWidget#clear {{ background: transparent; }}
 QFrame#sidebar {{ background: {p['sidebar']}; border: none; border-right: 1px solid {p['border']}; }}
 QLabel {{ background: transparent; }}
 
-QLabel#greeting {{ font-family: "{SERIF}", "{SANS}"; font-size: 34px; color: {p['text']}; }}
+QLabel#greeting {{ font-family: "{LATIN}", "{SANS}"; font-size: 30px; font-weight: 600; color: {p['text']}; }}
 QLabel#pageTitle {{ font-family: "{SERIF}", "{SANS}"; font-size: 26px; color: {p['text']}; }}
-QLabel#brandName {{ font-family: "{SERIF}", "{SANS}"; font-size: 17px; color: {p['text']}; }}
+QLabel#brandName {{ font-family: "{LATIN}", "{SANS}"; font-size: 18px; font-weight: 700; color: {p['text']}; }}
 QLabel#serifSmall {{ font-family: "{SERIF}", "{SANS}"; font-size: 15px; color: {p['text2']}; }}
 QLabel#panelTitle {{ font-size: 18px; font-weight: 600; color: {p['text']}; }}
 QLabel#dialogTitle {{ font-size: 17px; font-weight: 600; color: {p['text']}; }}
@@ -451,7 +451,7 @@ QTreeView::branch:has-children:closed {{ image: url({ic['chevron_right']}); }}
 QTreeView::branch:has-children:open {{ image: url({ic['chevron']}); }}
 
 QScrollArea {{ background: transparent; border: none; }}
-/* 滚动条不在这里写：日志、列表、下拉框的原生滚动条由 ui.FluentStyle 画成 Claude 款（写了 QScrollBar 规则就会被样式表接管） */
+/* 滚动条不在这里写：日志、列表、下拉框的原生滚动条由 ui.FluentStyle 画成 轻量（写了 QScrollBar 规则就会被样式表接管） */
 
 QProgressBar {{ background: {p['track']}; border: none; border-radius: 3px; max-height: 6px; min-height: 6px;
     text-align: center; color: transparent; }}

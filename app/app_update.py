@@ -2,7 +2,7 @@
 
 看 GitHub 上最新的发布（Release）。电脑版和安卓版不一定同时更新（比如 v2.1.1 只有安卓版变了），
 所以不看发布的标签，而是看附件文件名里的版本号：
-  LinkDownloader-2.1.1-android.apk / LinkDownloader-2.1.0-windows-setup.exe / LinkDownloader-2.1.0-windows.zip
+  FetchDeck-2.1.1-android.apk / FetchDeck-2.1.0-windows-setup.exe / FetchDeck-2.1.0-windows.zip
 
 发布说明的格式约定（使用文档/开发说明.md「发布流程」里也写了）：
 
@@ -29,16 +29,14 @@ import urllib.request
 
 from . import APP_VERSION, fsutil
 
-REPO = 'MoyerZhang-Claude/link-downloader'
+REPO = 'Initail/download-manager'
 RELEASES_PAGE = f'https://github.com/{REPO}/releases/latest'
-# 下载镜像：发布正式版时 GitHub 会自动把安装包同步过去（.github/workflows/r2-release.yml），文件名一样。
-# 只有完整的文件地址能打开；刚发布的几分钟里可能还没有新版本
-MIRROR = 'https://dl.moyerzhang.com/'
+# 安装包只从本仓库的 GitHub Release 获取。
 _API = f'https://api.github.com/repos/{REPO}/releases/latest'
 
 _ASSET = {
-    'windows': re.compile(r'^LinkDownloader-(\d+(?:\.\d+)*)-windows(?:-setup\.exe|\.zip)$'),
-    'android': re.compile(r'^LinkDownloader-(\d+(?:\.\d+)*)-android\.apk$'),
+    'windows': re.compile(r'^FetchDeck-(\d+(?:\.\d+)*)-windows(?:-setup\.exe|\.zip)$'),
+    'android': re.compile(r'^FetchDeck-(\d+(?:\.\d+)*)-android\.apk$'),
 }
 _PLATFORM_TAGS = {'windows': ('电脑版', 'Windows', 'PC', '桌面版'), 'android': ('安卓版', 'Android', '手机版')}
 GROUPS = ('新功能', '改进', '修复')
@@ -129,15 +127,15 @@ def parse_release(data, platform, current=APP_VERSION):
         return ''
     digest = asset.get('digest') or ''
     body = data.get('body') or ''
-    zip_name = f'LinkDownloader-{best}-windows.zip'
+    zip_name = f'FetchDeck-{best}-windows.zip'
     zip_digest = digests.get(zip_name, '') if platform == 'windows' else ''
     return {'version': best, 'page': data.get('html_url') or RELEASES_PAGE,
             'download': asset.get('browser_download_url') or '', 'notes': body[:4000],
             'sections': parse_notes(body, platform), 'published': data.get('published_at') or '',
             'size': int(asset.get('size') or 0), 'digest': sha256(digest),
-            'name': asset['name'], 'mirror': MIRROR + asset['name'],
+            'name': asset['name'], 'mirror': '',
             'zip_digest': sha256(zip_digest),
-            'mirror_zip': MIRROR + zip_name if platform == 'windows' and zip_name in digests else ''}
+            'mirror_zip': ''}
 
 
 def _opener(proxy=''):
@@ -149,7 +147,7 @@ def _opener(proxy=''):
 
 def check(platform, current=APP_VERSION, timeout=10, proxy=''):
     """联网检查。有新版返回 dict（见 parse_release），没有返回 None；网络错误会抛异常，调用方自己决定要不要提示。"""
-    req = urllib.request.Request(_API, headers={'User-Agent': 'LinkDownloader-update-check',
+    req = urllib.request.Request(_API, headers={'User-Agent': 'FetchDeck-update-check',
                                                 'Accept': 'application/vnd.github+json'})
     with _opener(proxy).open(req, timeout=timeout) as r:
         data = json.load(r)
@@ -179,7 +177,7 @@ def download_installer(rel, folder, progress=None, cancelled=None, timeout=60, p
         pass
     # 每次下载各写各的文件：取消以后线程可能还卡在连接那一步，这时换个地方重新下，两次不能互相清空、互相删掉
     part = f'{path}.{time.time_ns()}.part'
-    req = urllib.request.Request(rel['download'], headers={'User-Agent': 'LinkDownloader-update'})
+    req = urllib.request.Request(rel['download'], headers={'User-Agent': 'FetchDeck-update'})
 
     def check_cancel():
         if cancelled and cancelled():
@@ -252,7 +250,7 @@ def download_package(rel, folder, progress=None, cancelled=None, note=None, mirr
 
     def urlopen(url, headers):
         return opener.open(urllib.request.Request(url, headers=headers), timeout=timeout)
-    headers = {'User-Agent': 'LinkDownloader-update', 'Accept-Encoding': 'identity'}
+    headers = {'User-Agent': 'FetchDeck-update', 'Accept-Encoding': 'identity'}
     urls = [rel['download']] + ([rel['mirror']] if mirror and rel.get('mirror') else [])
     waits = list(RETRY_WAITS)
     while True:

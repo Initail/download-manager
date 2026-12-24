@@ -1,6 +1,6 @@
-"""Claude 风格的界面组件（全部自绘，颜色取自 theme.P，切换深浅色后自动跟着变）。
+"""FetchDeck 界面组件（全部自绘，颜色取自 theme.P，切换深浅色后自动跟着变）。
 
-- Spark：应用标志（星芒 + 下载箭头），解析时会「呼吸」
+- Spark：应用标志（箭头与托盘），解析时会「呼吸」
 - IconButton / Chip / NavItem / SelectButton：图标按钮、胶囊按钮、侧边栏项目、带下拉箭头的文字按钮
 - Composer：圆角大输入框（Enter 发送、Shift+Enter 换行）
 - Card / ProgressLine / Toggle / Segmented / Avatar / PlatformTag / Overlay
@@ -22,7 +22,7 @@ from PySide6.QtCore import (
     QSize, Qt, QTimer, QVariantAnimation, Signal,
 )
 from PySide6.QtGui import (
-    QColor, QFont, QFontMetrics, QPainter, QPainterPath, QPainterPathStroker, QPen, QPixmap, QTransform,
+    QColor, QFont, QFontMetrics, QPainter, QPainterPath, QPainterPathStroker, QPen, QPixmap,
 )
 from PySide6.QtWidgets import (
     QAbstractButton, QApplication, QButtonGroup, QComboBox, QDialog, QFrame, QHBoxLayout, QLabel, QLayout, QMainWindow,
@@ -184,68 +184,24 @@ def clock():
     return _clock
 
 
-# ---------------------------------------------------------------- 星芒标志
-
-_LENGTHS = [0.300, 0.214, 0.270, 0.206, 0.188, None, 0.180, 0.274, 0.202, 0.288]
-
-
-def _ray(length, w_base, w_tip):
-    r = w_tip / 2
-    tip_x = max(length - r, r)
-    p = QPainterPath()
-    p.moveTo(0, -w_base / 2)
-    p.lineTo(tip_x, -r)
-    p.arcTo(QRectF(tip_x - r, -r, 2 * r, 2 * r), 90, -180)
-    p.lineTo(0, w_base / 2)
-    p.closeSubpath()
-    return p
-
-
-def _rounded_tri(pts, radius):
-    p = QPainterPath()
-    n = len(pts)
-    for i in range(n):
-        prev, cur, nxt = pts[i - 1], pts[i], pts[(i + 1) % n]
-        v1 = (prev[0] - cur[0], prev[1] - cur[1])
-        l1 = math.hypot(*v1)
-        v1 = (v1[0] / l1, v1[1] / l1)
-        v2 = (nxt[0] - cur[0], nxt[1] - cur[1])
-        l2 = math.hypot(*v2)
-        v2 = (v2[0] / l2, v2[1] / l2)
-        ang = math.acos(max(-1.0, min(1.0, v1[0] * v2[0] + v1[1] * v2[1])))
-        d = radius / math.tan(ang / 2)
-        a = (cur[0] + v1[0] * d, cur[1] + v1[1] * d)
-        b = (cur[0] + v2[0] * d, cur[1] + v2[1] * d)
-        p.moveTo(*a) if i == 0 else p.lineTo(*a)
-        p.quadTo(cur[0], cur[1], *b)
-    p.closeSubpath()
-    return p
-
-
+# FetchDeck 标志，箭头与托盘使用统一的 24 单位坐标。
 def spark_paths(T, t=None):
-    """图标里的星芒 + 下载箭头（与 app 图标同一图形），T 为图块边长。t 不为 None 时按时间做呼吸动画。"""
-    cx, cy = 0.5 * T, 0.415 * T
+    k = T / 24
+    dy = 0 if t is None else 0.9 * math.sin(t * math.tau)
     out = []
-    for i, L in enumerate(_LENGTHS):
-        if not L:
-            continue
-        k = 1.0 if t is None else 1 + 0.17 * math.sin(t * 2 * math.pi / 1.3 - i * 0.85)
-        out.append(QTransform().translate(cx, cy).rotate(-90 + 36 * i).map(_ray(L * T * k, 0.092 * T, 0.068 * T)))
-    hub = QPainterPath()
-    hub.addEllipse(QPointF(cx, cy), 0.094 * T, 0.094 * T)
-    out.append(hub)
-    dy = 0 if t is None else 0.03 * T * (0.5 - 0.5 * math.cos(t * 2 * math.pi / 1.3))
-    stem = QPainterPath()
-    sw = 0.080 * T
-    stem.addRoundedRect(QRectF(cx - sw / 2, cy, sw, 0.242 * T + dy), sw / 2, sw / 2)
-    out.append(stem)
-    hy, hx = cy + 0.222 * T + dy, 0.112 * T
-    out.append(_rounded_tri([(cx - hx, hy), (cx + hx, hy), (cx, cy + 0.342 * T + dy)], 0.026 * T))
+    for points, offset in (
+            ([(10, 2), (14, 2), (14, 10), (17, 7), (19.5, 9.5), (12, 17), (4.5, 9.5), (7, 7), (10, 10)], dy),
+            ([(2, 15), (5.5, 15), (5.5, 19), (18.5, 19), (18.5, 15), (22, 15), (22, 22), (2, 22)], 0)):
+        path = QPainterPath()
+        for i, (x, y) in enumerate(points):
+            (path.lineTo if i else path.moveTo)(k * x, k * (y + offset))
+        path.closeSubpath()
+        out.append(path)
     return out
 
 
 class Spark(QWidget):
-    """应用标志。set_busy(True) 时星芒按顺序伸缩、箭头上下轻点，像在「思考」。"""
+    """应用标志。set_busy(True) 时箭头上下移动。"""
 
     def __init__(self, size=28, parent=None, color_role='brand'):
         super().__init__(parent)
@@ -270,8 +226,8 @@ class Spark(QWidget):
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
         S = min(self.width(), self.height())
-        T = S / 0.80
-        p.translate(self.width() / 2 - 0.5 * T, self.height() / 2 - 0.44 * T)
+        T = S
+        p.translate(self.width() / 2 - 0.5 * T, self.height() / 2 - 0.5 * T)
         p.setPen(Qt.NoPen)
         p.setBrush(c(self.role))
         t = (time.monotonic() - self._t0) if self._busy else None
@@ -344,7 +300,7 @@ class IconButton(_HoverButton):
 
 
 class Chip(_HoverButton):
-    """胶囊按钮（可带图标）。checkable 时勾选后变成淡橙底、橙色字，像 Claude 输入框里打开的工具。"""
+    """胶囊按钮（可带图标）。checkable 时勾选后变成淡橙底、橙色字，像 桌面端 输入框里打开的工具。"""
 
     def __init__(self, text, icon=None, checkable=False, tip='', height=32, font_px=13, parent=None):
         super().__init__(parent)
@@ -395,7 +351,7 @@ class Chip(_HoverButton):
 
 
 class SelectButton(_HoverButton):
-    """文字 + 下拉箭头（像 Claude 输入框下方的模型选择）。点击时调用 on_click 弹出菜单。"""
+    """文字 + 下拉箭头。点击时调用 on_click 弹出菜单。"""
 
     def __init__(self, text='', icon=None, tip='', parent=None, font_px=13):
         super().__init__(parent)
@@ -572,7 +528,7 @@ class SideHeader(_HoverButton):
 
 
 class TreeBox(QWidget):
-    """展开的分区：左边一条细竖线，里面是这个分区的视频（像 Claude 侧边栏里展开的项目）。"""
+    """展开的分区：左边一条细竖线，里面是这个分区的视频。"""
 
     def paintEvent(self, e):
         p = QPainter(self)
@@ -656,7 +612,7 @@ class ProgressLine(QWidget):
 
 
 class Toggle(_HoverButton):
-    """开关（Claude 设置页那种）。"""
+    """开关。"""
 
     def __init__(self, checked=False, parent=None):
         super().__init__(parent)
@@ -828,7 +784,7 @@ class PlatformTag(QWidget):
 # ---------------------------------------------------------------- 平滑滚动
 
 class _OverlayBar(QWidget):
-    """细滚动条（6px 圆头）：平时看不见，滚动或鼠标移到右边缘时淡入，停一会儿淡出（和 Claude 侧边栏一样）。
+    """细滚动条（6px 圆头）：平时看不见，滚动或鼠标移到右边缘时淡入，停一会儿淡出。
     浮在内容上面，不占宽度，所以出现 / 消失时内容不会左右跳。可以拖动，点空白处翻页。"""
     W = 10
 
@@ -940,8 +896,8 @@ class _OverlayBar(QWidget):
         self.update()
 
 
-# ---------------------------------------------------------------- Claude 款滚动条
-# 照官方桌面 App 的代码和截图做的：它用的是 Chromium 在 Windows 11 上的原生滚动条，颜色是 Claude 样式表里的
+# ---------------------------------------------------------------- 桌面 款滚动条
+# 照官方桌面 App 的代码和截图做的：它用的是 Chromium 在 Windows 11 上的原生滚动条，颜色是 桌面 样式表里的
 # scrollbar-color: hsla(--border-300 / 35%)（浅色 #1e1e1d、深色 #e0e0e0 的 35%，令牌 side_scroll）。
 # 整条 10px 宽：6px 圆头滑块，左右各空 2px；两头各一个圆头小三角箭头（10×10 的按钮）；一直显示，不淡出。
 # 自绘的滚动区用 FluentBar，日志、列表、下拉框这些原生滚动条由 FluentStyle 画成同一个样子（都调 paint_scrollbar）。
@@ -954,7 +910,7 @@ _AW, _AH, _AS = 2.2, 1.4, 1.6       # 箭头：底边半宽 / 半高 / 圆角描
 
 def _snappers(w):
     """把控件 w 里的 x / y 对齐到屏幕像素的函数：150% 缩放时控件常落在半个像素上，
-    不对齐的话滑块两边、箭头底边发虚（Claude 的是清清楚楚的）"""
+    不对齐的话滑块两边、箭头底边发虚"""
     if w is None:
         return (lambda x: x), (lambda y: y)
     dpr = w.devicePixelRatioF() or 1.0
@@ -965,7 +921,7 @@ def _snappers(w):
 
 
 def paint_scrollbar(p, w, rect, horizontal, thumb, color_of):
-    """画一条 Claude 款滚动条：只画滑块和两头的箭头，底下透明。
+    """画一条 轻量滚动条：只画滑块和两头的箭头，底下透明。
     rect：整条在 w 里的位置；thumb：(沿滚动方向的起点, 长度)，相对 rect，长度为 0 不画滑块；
     color_of(part)：'first'（上 / 左箭头）、'last'（下 / 右箭头）、'thumb' 各用什么颜色"""
     p.save()
@@ -1008,7 +964,7 @@ def paint_scrollbar(p, w, rect, horizontal, thumb, color_of):
 
 class FluentStyle(QProxyStyle):
     """全局样式（包在 Fusion 外面）：原生滚动条（日志、选集列表、网盘文件树、下拉列表、输入框里的）
-    也画成 Claude 款，和自绘滚动区的 FluentBar 一模一样。
+    也画成 轻量，和自绘滚动区的 FluentBar 一模一样。
     注意：样式表里不能再写 QScrollBar 的规则——写了就由样式表自己画，这里接不到。"""
 
     def pixelMetric(self, m, opt=None, w=None):
@@ -1084,7 +1040,7 @@ class FluentStyle(QProxyStyle):
 
 
 class FluentBar(QWidget):
-    """自绘滚动区（SmoothScrollArea）用的 Claude 款滚动条，样子见上面 paint_scrollbar。
+    """自绘滚动区（SmoothScrollArea）用的 轻量滚动条，样子见上面 paint_scrollbar。
 
     - 占滚动区右边那 10px（LANE）：滑块不压在内容上；
     - 两头的小三角：点一下滚 40px，按住连续滚；拖滑块；点滑块上下的空白处翻一页（按住连续翻，翻到鼠标那里停）；
@@ -1213,8 +1169,8 @@ class SmoothScrollArea(QScrollArea):
     - 普通滚轮：一格约 100px，用一个复用的动画从当前位置滑到目标位置（OutCubic，约 240ms）；
       连续滚动时只是把目标往前推、从当前位置接着滑，不排队，速度是连续的；到头就停。
     - 触控板 / 高精度滚轮（一次给的是很小的量）：直接跟手滚动，不加动画。
-    - 滚动条：bar='fluent'（默认）Claude 款常驻滚动条（FluentBar），在内容右边单独占 10px；
-      bar='fluent_center' 左边也空出同样的 10px（像 Claude 对话区的 scrollbar-gutter: stable both-edges），
+    - 滚动条：bar='fluent'（默认）轻量常驻滚动条（FluentBar），在内容右边单独占 10px；
+      bar='fluent_center' 左边也空出同样的 10px，
       里面居中的一列和滚动区外面居中的标题、输入框对得齐；bar='overlay' 浮在内容上、会淡出的细条（只给横向的筛选条用）。
     """
     STEP = 100
@@ -1506,7 +1462,7 @@ class _Edit(QPlainTextEdit):
 
 
 class Composer(QWidget):
-    """Claude 式的大输入框：圆角、柔和投影，左下角「+」和选项胶囊，右下角陶土橙发送按钮。"""
+    """简洁的大输入框：圆角、柔和投影，左下角「+」和选项胶囊，右下角陶土橙发送按钮。"""
     submitted = Signal()
     SHADOW = 10
 

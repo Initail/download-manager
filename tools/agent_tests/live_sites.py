@@ -1,7 +1,7 @@
 """手动运行：在隔离的临时账户里，用真实的公开链接核对解析和成品。从标准输入读链接，每行一个，最多五个。不用任何登录。
 
     python -m tools.agent_tests.live_sites --pick 1280x720+cover mp3 images=1,3 list < 链接.txt
-加 --exe <LinkDownloaderMCP.exe> 时核对打包好的程序。只取 32 MB 以内的小样本，输出不带链接和标题。
+加 --exe <FetchDeckMCP.exe> 时核对打包好的程序。只取 32 MB 以内的小样本，输出不带链接和标题。
 """
 import argparse
 import asyncio
@@ -81,7 +81,7 @@ async def run(command, root, links, picks):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--exe', type=Path, help='打包好的 LinkDownloaderMCP.exe，不给就用源码')
+    parser.add_argument('--exe', type=Path, help='打包好的 FetchDeckMCP.exe，不给就用源码')
     parser.add_argument('--pick', nargs='+', help='按链接顺序指定 list、1280x720、1280x720+cover、mp3、audio 或 images=1,3')
     args = parser.parse_args()
     links = [line.strip() for line in sys.stdin.buffer.read(16000).decode('utf-8-sig').splitlines() if line.strip()]

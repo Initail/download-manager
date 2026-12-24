@@ -1,7 +1,7 @@
-"""生成界面用的两套英文字体（Claude 应用的英文字体是 Anthropic 的商用字体，不能随软件分发，这里用最接近的开源字体）：
+"""生成界面用的两套英文字体：
 
-- VDSans：Hanken Grotesk（SIL OFL 1.1）→ 界面正文的英文、数字。中文自动用系统字体（电脑微软雅黑、手机系统字体），和 Claude 一样。
-- VDSerif：Source Serif 4（SIL OFL 1.1）→ 问候语、标题里的英文。中文同样用系统黑体字——Claude 的「周一快乐，Moyer」就是这样：中文黑体、英文衬线。
+- VDSans：Hanken Grotesk（SIL OFL 1.1）→ 界面正文的英文、数字。中文自动用系统字体（电脑微软雅黑、手机系统字体）。
+- VDSerif：Source Serif 4（SIL OFL 1.1）→ 问候语、标题里的英文。中文同样用系统黑体字。
 
 只保留拉丁字母、数字和常用标点，按固定字重生成静态字体，并按 OFL 要求改名（Source 是保留名称）。
 源文件在 源文件/（从 Google Fonts 官方仓库下载的可变字体）。

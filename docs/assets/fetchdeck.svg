@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <title>FetchDeck</title>
+  <defs>
+    <linearGradient id="shell" x1="0" y1="0" x2=".7" y2="1">
+      <stop stop-color="#283949"/><stop offset="1" stop-color="#0b121a"/>
+    </linearGradient>
+    <linearGradient id="aqua" x1="0" y1="0" x2=".3" y2="1">
+      <stop stop-color="#83ffed"/><stop offset="1" stop-color="#12d9cc"/>
+    </linearGradient>
+  </defs>
+  <rect width="124" height="124" x="2" y="2" rx="31" fill="url(#shell)"/>
+  <path d="M56 23h16v32l12-12 10 10-30 30-30-30 10-10 12 12Z" fill="url(#aqua)"/>
+  <path d="M24 75h14v16h52V75h14v20q0 10-10 10H34q-10 0-10-10Z" fill="#f4fcff"/>
+</svg>

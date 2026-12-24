@@ -228,7 +228,7 @@ private fun HistoryRow(h: HistoryRecord, vm: MainViewModel, goHome: () -> Unit) 
     Box(Modifier.padding(start = 20.dp, end = 20.dp).fillMaxWidth().height(1.dp).background(P.border))
 }
 
-// ================================================================ 搜索（侧边栏右上角的放大镜，像 Claude 手机版）
+// ================================================================ 搜索
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable

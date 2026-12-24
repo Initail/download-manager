@@ -1,7 +1,7 @@
 """软件更新的界面（电脑版）。
 
 - UpdateHint：侧边栏左下角头像上方的小条「新版本 2.5.0 · 查看」。启动时查到新版本只显示它，不弹窗。
-- UpdateDialog：点开后的更新窗口。顶部是星芒图标、「链接解析下载器 x.y.z」和一行灰色小字（当前版本 · 发布日期 ·
+- UpdateDialog：点开后的更新窗口。顶部是下载标记图标、「FetchDeck x.y.z」和一行灰色小字（当前版本 · 发布日期 ·
   安装包大小）；中间是按「新功能 / 改进 / 修复」分组的更新内容（多了在窗口里滚动，不截断）；底部是
   「下载并安装 / 以后再说 / 跳过此版本」、「在 GitHub 查看完整说明」和「用镜像下载」。
 - 应用内更新：点「下载并安装」后在窗口里显示进度，下载 -windows-setup.exe，用 GitHub 给出的 sha256 核对，
@@ -24,7 +24,7 @@ from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QProgressBar, QPushBu
 
 from . import APP_NAME, APP_VERSION, app_update, icons, install_update, ui
 from .config import DATA
-from .theme import c
+from .theme import MONO, c
 
 UPDATE_DIR = os.path.join(DATA, 'update')       # 下载的安装包放这里，装完下次启动时清掉
 
@@ -57,7 +57,8 @@ def rich(text):
     out = html.escape(text, quote=False)
     out = re.sub(r'\[([^\]]+)\]\((?:[^)]+)\)', r'\1', out)
     code_bg = _mix(c('text'), c('panel'), 0.08)
-    out = re.sub(r'`([^`]+)`', lambda m: f'<span style="font-family: Consolas, \'Cascadia Mono\', monospace; '
+    fonts = MONO if sys.platform == 'darwin' else "Consolas, 'Cascadia Mono', monospace"
+    out = re.sub(r'`([^`]+)`', lambda m: f'<span style="font-family: {fonts}; '
                                          f'background-color: {code_bg};">&nbsp;{m.group(1)}&nbsp;</span>', out)
     out = re.sub(r'\*\*([^*]+)\*\*', lambda m: f'<span style="font-weight: 600; color: {c("text").name()};">'
                                                f'{m.group(1)}</span>', out)
@@ -80,7 +81,7 @@ def clean_downloads():
     except OSError:
         return
     for name in names:
-        m = re.match(r'LinkDownloader-(\d+(?:\.\d+)*)-windows-setup\.exe(\.(?:\d+\.)?part)?$', name)
+        m = re.match(r'FetchDeck-(\d+(?:\.\d+)*)-windows-setup\.exe(\.(?:\d+\.)?part)?$', name)
         if m and (m.group(2) or app_update._norm(m.group(1)) <= app_update._norm(APP_VERSION)):
             try:
                 os.remove(os.path.join(UPDATE_DIR, name))

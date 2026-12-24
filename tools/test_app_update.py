@@ -36,7 +36,7 @@ NOTES = '''一段开头的话。
 * 滚动更顺了
 
 ## 下载
-- LinkDownloader-9.9.9-windows-setup.exe
+- FetchDeck-9.9.9-windows-setup.exe
 '''
 
 
@@ -44,8 +44,8 @@ def release(body=NOTES, version='9.9.9', digest='sha256:' + 'ab' * 32):
     def asset(name, size):
         return {'name': name, 'size': size, 'browser_download_url': f'https://example.invalid/{name}', 'digest': digest}
     return {'html_url': 'https://example.invalid/release', 'published_at': '2026-11-10T08:00:00Z', 'body': body,
-            'assets': [asset(f'LinkDownloader-{version}-windows.zip', 200), asset(f'LinkDownloader-{version}-windows-setup.exe', 100),
-                       asset('LinkDownloader-2.1.1-android.apk', 50), asset('notes.txt', 1)]}
+            'assets': [asset(f'FetchDeck-{version}-windows.zip', 200), asset(f'FetchDeck-{version}-windows-setup.exe', 100),
+                       asset('FetchDeck-2.1.1-android.apk', 50), asset('notes.txt', 1)]}
 
 
 class ParseRelease(unittest.TestCase):
@@ -87,12 +87,12 @@ class ParseRelease(unittest.TestCase):
         self.assertEqual(app_update.parse_release(release(), 'windows', '1.0')['zip_digest'], 'ab' * 32)
 
     def test_mirror(self):
-        """镜像的地址 = 根地址 + 附件的文件名（镜像上的文件和 GitHub 上的同名）"""
+        """独立发行版不再返回第三方镜像"""
         rel = app_update.parse_release(release(), 'windows', '2.4.1')
-        self.assertEqual(rel['mirror'], 'https://dl.moyerzhang.com/LinkDownloader-9.9.9-windows-setup.exe')
-        self.assertEqual(rel['mirror_zip'], 'https://dl.moyerzhang.com/LinkDownloader-9.9.9-windows.zip')
+        self.assertEqual(rel['mirror'], '')
+        self.assertEqual(rel['mirror_zip'], '')
         rel = app_update.parse_release(release(), 'android', '2.0.0')
-        self.assertEqual((rel['mirror'], rel['mirror_zip']), ('https://dl.moyerzhang.com/LinkDownloader-2.1.1-android.apk', ''))
+        self.assertEqual((rel['mirror'], rel['mirror_zip']), ('', ''))
 
     def test_mirror_without_zip(self):
         """这次发布没有免安装版：不编一个打不开的地址"""
@@ -168,7 +168,7 @@ class DownloadInstaller(unittest.TestCase):
                 pass
         cls.srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), H)
         threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
-        cls.url = f'http://127.0.0.1:{cls.srv.server_port}/LinkDownloader-9.9.9-windows-setup.exe'
+        cls.url = f'http://127.0.0.1:{cls.srv.server_port}/FetchDeck-9.9.9-windows-setup.exe'
 
     @classmethod
     def tearDownClass(cls):
@@ -192,7 +192,7 @@ class DownloadInstaller(unittest.TestCase):
         return t, got
 
     def rel(self, digest):
-        return {'download': self.url, 'name': 'LinkDownloader-9.9.9-windows-setup.exe', 'digest': digest, 'size': len(self.payload)}
+        return {'download': self.url, 'name': 'FetchDeck-9.9.9-windows-setup.exe', 'digest': digest, 'size': len(self.payload)}
 
     def test_good_digest(self):
         with tempfile.TemporaryDirectory() as d:
@@ -286,14 +286,14 @@ class DownloadInstaller(unittest.TestCase):
 
     def test_only_setup_exe(self):
         with tempfile.TemporaryDirectory() as d:
-            rel = dict(self.rel(hashlib.sha256(self.payload).hexdigest()), name='LinkDownloader-9.9.9-windows.zip')
+            rel = dict(self.rel(hashlib.sha256(self.payload).hexdigest()), name='FetchDeck-9.9.9-windows.zip')
             with self.assertRaises(RuntimeError):
                 app_update.download_installer(rel, d)
 
 
 class DownloadPackage(unittest.TestCase):
     """安卓版应用内更新：GitHub 和镜像哪个快用哪个，断了换另一个、从断的地方接着下；核对不通过不留文件。"""
-    NAME = 'LinkDownloader-9.9.9-android.apk'
+    NAME = 'FetchDeck-9.9.9-android.apk'
 
     def setUp(self):
         test = self
@@ -580,7 +580,7 @@ class DownloadPackage(unittest.TestCase):
         self.assertEqual(seen, [(len(self.payload), len(self.payload), 0)])
 
     def test_refuses_without_digest_or_wrong_type(self):
-        for bad in (dict(digest=''), dict(name='LinkDownloader-9.9.9-windows-setup.exe'), dict(download='')):
+        for bad in (dict(digest=''), dict(name='FetchDeck-9.9.9-windows-setup.exe'), dict(download='')):
             with self.assertRaises(RuntimeError):
                 app_update.download_package(self.rel(**bad), self.dir.name)
         self.assertEqual((os.listdir(self.dir.name), self.asked), ([], []))
@@ -595,9 +595,9 @@ class InstallHere(unittest.TestCase):
         self.base = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         self.root = self.base / '中文 跨盘 [我的安装目录]'
         self.root.mkdir()
-        self.exe = self.root / 'LinkDownloader.exe'
+        self.exe = self.root / 'FetchDeck.exe'
         self.exe.write_bytes(b'old')
-        self.launcher = self.base / 'LinkDownloader-9.9.9-windows-setup.exe'
+        self.launcher = self.base / 'FetchDeck-9.9.9-windows-setup.exe'
         self.launcher.write_bytes(b'new')
         self.digest = hashlib.sha256(b'new').hexdigest()
         self.enterContext(mock.patch.object(sys, 'frozen', True, create=True))
@@ -647,11 +647,11 @@ class InstallHere(unittest.TestCase):
     @unittest.skipUnless(sys.platform == 'win32', 'Windows 才有')
     def test_helper_left_on_the_old_version(self):
         """更新时助手没换上（被杀毒软件拦了、断了电）：它还靠旧版的文件。能补着换就换，换不了旧的一样都不删"""
-        old, helper, fresh = self.root / '_internal-2.9.3/a.dll', self.root / 'LinkDownloaderMCP.exe', self.root / '_internal-2.9.5/mcp.new'
+        old, helper, fresh = self.root / '_internal-2.9.3/a.dll', self.root / 'FetchDeckMCP.exe', self.root / '_internal-2.9.5/mcp.new'
         with mock.patch('app.APP_VERSION', '2.9.5'), mock.patch.object(sys, '_MEIPASS', str(self.root / '_internal-2.9.5'), create=True):
             for staged, dropped in ((None, 0), (b'broken', 0), (b'x', 1)):
                 with self.subTest(staged=staged):
-                    self.old_files('_internal-2.9.3/a.dll', 'LinkDownloader.previous-2.9.5.exe')
+                    self.old_files('_internal-2.9.3/a.dll', 'FetchDeck.previous-2.9.5.exe')
                     helper.write_bytes(b'old helper')
                     if staged:
                         fresh.write_bytes(staged)
@@ -665,10 +665,10 @@ class InstallHere(unittest.TestCase):
     @unittest.skipUnless(sys.platform == 'win32', 'Windows 才有')
     def test_drops_older_versions_only(self):
         """新版开起来以后收走旧版。更新的那一份可能正在装，别的软件的、用户自己的都不能碰"""
-        ours = ['LinkDownloader.previous-2.9.5.exe', 'LinkDownloader.previous-2.9.3-0a1b2c3d.exe', '_internal-2.9.3/a/b.dll', '_internal-2.9.4.old/c.dll',
+        ours = ['FetchDeck.previous-2.9.5.exe', 'FetchDeck.previous-2.9.3-0a1b2c3d.exe', '_internal-2.9.3/a/b.dll', '_internal-2.9.4.old/c.dll',
                 '_internal/pan-engine.exe', '_internal/x/y.pyd', 'ffmpeg/ffmpeg.exe', 'ffmpeg/avcodec-62.dll', 'ffmpeg/LICENSE.txt']
-        keep = ['LinkDownloader.exe', 'LinkDownloaderMCP.exe', '_internal-2.9.5/python313.dll', '_internal-2.9.10/new.dll', '_internal-2.9.10.old/new.dll',
-                'LinkDownloader.previous-2.9.10.exe', '_internal-mine/a.dll', '_internal-2.9.3-mine/a.dll', 'unins001.exe', 'unins001.dat', 'ffmpeg/我的.txt']
+        keep = ['FetchDeck.exe', 'FetchDeckMCP.exe', '_internal-2.9.5/python313.dll', '_internal-2.9.10/new.dll', '_internal-2.9.10.old/new.dll',
+                'FetchDeck.previous-2.9.10.exe', '_internal-mine/a.dll', '_internal-2.9.3-mine/a.dll', 'unins001.exe', 'unins001.dat', 'ffmpeg/我的.txt']
         self.old_files(*ours, *keep[1:8])
         (self.root / 'ffmpeg/我的.txt').write_bytes(b'x')
         os.chmod(self.root / ours[0], 0o444)
@@ -688,7 +688,7 @@ class InstallHere(unittest.TestCase):
         with mock.patch('app.APP_VERSION', '2.9.5'), mock.patch.object(sys, '_MEIPASS', str(self.base), create=True) as _:
             self.assertEqual(self.installer.drop_old(), 0)
             sys._MEIPASS = str(self.root / '_internal-2.9.5')
-            with mock.patch.object(sys, 'executable', str(self.root / 'LinkDownloader.previous-2.9.6.exe')):
+            with mock.patch.object(sys, 'executable', str(self.root / 'FetchDeck.previous-2.9.6.exe')):
                 self.assertEqual(self.installer.drop_old(), 0)
             self.assertTrue(old.is_dir())
             self.old_files('别的软件.exe')

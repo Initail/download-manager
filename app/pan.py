@@ -4,7 +4,7 @@
 还有磁力链接 / BT 种子（打开 = 取种子信息、列文件，一个种子一个下载任务）；
 这里只把界面的操作转成请求，把引擎推来的任务变化、进度转成 Qt 信号。
 
-数据目录：%APPDATA%\\VideoDownloader\\pan（任务列表、加密保存的网盘账号、网盘下载设置）。
+数据目录：%APPDATA%\\FetchDeck\\pan（任务列表、加密保存的网盘账号、网盘下载设置）。
 第一次启动时，如果用过 PanDL，会把它保存的网盘账号复制过来，不用重新扫码。
 """
 import glob
@@ -190,9 +190,13 @@ class Engine(QObject):
             self._fail(f'找不到网盘解析组件：{exe}')
             return
         try:
-            migrate_pandl_accounts()
+            if sys.platform != 'darwin':
+                migrate_pandl_accounts()
             os.makedirs(DATA_DIR, exist_ok=True)
-            added = extra_env() if extra_env else None
+            added = dict(extra_env() or {}) if extra_env else {}
+            if sys.platform == 'darwin':
+                from . import mac_store
+                added['PAN_ENGINE_KEY'] = mac_store.key('pan').hex()
             env = {**os.environ, **added} if added else None
             self.proc = subprocess.Popen(
                 [exe, '-data', DATA_DIR, '-download', download_dir, '-app-version', APP_VERSION],

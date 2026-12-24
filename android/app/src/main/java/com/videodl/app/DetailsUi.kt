@@ -106,7 +106,7 @@ object VideoDetails {
         return out
     }
 
-    /** 文件在哪，给人看的：下载/链接解析下载器/xxx.mp4 */
+    /** 文件在哪，给人看的：下载/FetchDeck/xxx.mp4 */
     private fun where(ctx: Context, uri: Uri): String {
         val path = if (DocumentsContract.isDocumentUri(ctx, uri)) DocumentsContract.getDocumentId(uri).substringAfter(':')
         else ctx.contentResolver.query(uri, arrayOf(MediaStore.MediaColumns.RELATIVE_PATH, MediaStore.MediaColumns.DISPLAY_NAME), null, null, null)

@@ -153,7 +153,7 @@ class ExeSuffixTest(unittest.TestCase):
                 open(deno, 'wb').close()
                 with mock.patch.object(os, 'name', os_name), mock.patch.object(options, 'ROOT', d), \
                         mock.patch.object(rt, 'supported', lambda: False), \
-                        mock.patch.object(options.shutil, 'which', lambda _: None):
+                        mock.patch.object(options.shutil, 'which', lambda _, **kwargs: None):
                     self.assertEqual(core._find_js_runtimes(verify=False), {'deno': {'path': deno}})
 
     @needs('PySide6')

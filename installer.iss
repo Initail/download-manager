@@ -1,23 +1,23 @@
-﻿; 链接解析下载器 安装包（Inno Setup 6）
+﻿; FetchDeck 安装包（Inno Setup 6）
 ; 由 tools/build_release.py 指定本次目录、版本和打包标记
-; 先运行 PyInstaller 生成 dist\链接解析下载器，再打成安装包 dist\installer\LinkDownloader-x.y.z-windows-setup.exe
+; 先运行 PyInstaller 生成 dist\FetchDeck，再打成安装包 dist\installer\FetchDeck-x.y.z-windows-setup.exe
 ;
 ; 装在当前用户的 %LOCALAPPDATA%\Programs 下，不需要管理员权限。
-; 设置、历史记录、登录信息、头像、日志在 %APPDATA%\VideoDownloader，卸载时保留（重装后还在）。
+; 设置、历史记录、登录信息、头像、日志在 %APPDATA%\FetchDeck，卸载时保留（重装后还在）。
 
 #ifndef AppVersion
   #define AppVersion "0.0.0"
 #endif
-#define AppName "链接解析下载器"
+#define AppName "FetchDeck"
 ; exe 用英文名：exe 文件名是中文时，部分电脑一启动约 5 秒就闪退（GitHub #5、#21），改成英文就好。
 ; 快捷方式、开始菜单、卸载列表里显示的名字照旧是 AppName（中文）
-#define AppExe "LinkDownloader.exe"
+#define AppExe "FetchDeck.exe"
 ; 2.7.0 及以前的 exe 名
-#define OldAppExe "链接解析下载器.exe"
+#define OldAppExe "FetchDeck.exe"
 ; AI 助手：Codex、Claude Code 启动的是它
-#define McpExe "LinkDownloaderMCP.exe"
+#define McpExe "FetchDeckMCP.exe"
 #ifndef SrcDir
-#define SrcDir "dist\链接解析下载器"
+#define SrcDir "dist\FetchDeck"
 #endif
 #define RuntimeDir "_internal-" + AppVersion
 #ifndef InstalledExe
@@ -30,18 +30,18 @@
   #error 缺少安装文件清单
 #endif
 ; 和软件里的 APP_ID（app\gui.py）一致：系统通知最上面显示软件名、任务栏把固定的图标和打开的窗口认成同一个，都靠它
-#define AppUserModelID "VideoDownloader.App"
+#define AppUserModelID "FetchDeck.App"
 
 [Setup]
 ; AppId 不要改：升级安装靠它认出是同一个软件
-AppId={{6F1E3C5A-8B2D-4C7E-9A41-2D5B7E0C9F13}
+AppId={{AF87BDA5-8F5A-47E0-8BE1-175C66909D52}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
-AppPublisher=MoyerZhang-Claude
-AppPublisherURL=https://github.com/MoyerZhang-Claude/link-downloader
-AppSupportURL=https://github.com/MoyerZhang-Claude/link-downloader/issues
-AppUpdatesURL=https://github.com/MoyerZhang-Claude/link-downloader/releases
+AppPublisher=Initail
+AppPublisherURL=https://github.com/Initail/download-manager
+AppSupportURL=https://github.com/Initail/download-manager/issues
+AppUpdatesURL=https://github.com/Initail/download-manager/releases
 DefaultDirName={localappdata}\Programs\{#AppName}
 DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes
@@ -49,7 +49,7 @@ DisableProgramGroupPage=yes
 DisableDirPage=no
 PrivilegesRequired=lowest
 OutputDir=dist\installer
-OutputBaseFilename=LinkDownloader-{#AppVersion}-windows-setup
+OutputBaseFilename=FetchDeck-{#AppVersion}-windows-setup
 SetupIconFile=app\icon.ico
 UninstallDisplayIcon={app}\{#AppExe}
 UninstallDisplayName={#AppName}
@@ -84,7 +84,7 @@ Source: "{#InstalledExe}"; DestDir: "{app}\{#RuntimeDir}"; DestName: "entry.new"
 Source: "{#InstalledMcp}"; DestDir: "{app}\{#RuntimeDir}"; DestName: "mcp.new"; Flags: ignoreversion
 
 [Icons]
-; 带上 AppUserModelID：系统通知最上面才显示「链接解析下载器」和图标（没有的话显示 VideoDownloader.App）
+; 带上 AppUserModelID：系统通知最上面才显示「FetchDeck」和图标（没有的话显示 FetchDeck.App）
 Name: "{code:Programs}\{#AppName}"; Filename: "{app}\{#AppExe}"; AppUserModelID: "{#AppUserModelID}"
 Name: "{code:Desktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon; AppUserModelID: "{#AppUserModelID}"
 
@@ -136,7 +136,7 @@ function ProcessPath(Process: THandle; Flags: Cardinal; Path: String; var Size: 
   external 'QueryFullProcessImageNameW@kernel32.dll stdcall';
 
 const
-  AppKey = '{6F1E3C5A-8B2D-4C7E-9A41-2D5B7E0C9F13}';
+  AppKey = '{AF87BDA5-8F5A-47E0-8BE1-175C66909D52}';
   NotInstalled = '这次没有安装，原来的版本没有动，还能用。';
 
 type
@@ -574,7 +574,7 @@ begin
     end;
   end;
   if FileExists(Stage) or IsLink(Stage) or IsLink(Dir + '\{#AppExe}') or IsLink(Dir + '\{#OldAppExe}') then Exit;
-  Backup := Dir + '\LinkDownloader.previous-{#AppVersion}.exe';
+  Backup := Dir + '\FetchDeck.previous-{#AppVersion}.exe';
   if IsLink(Backup) then Exit;
   Result := '这个文件夹里放的是免安装版，不能装在一起。请点「上一步」换一个文件夹。设置、历史记录和登录信息都会保留。';
   if (Exe <> '') and not Installed(Dir) then Exit;
@@ -755,7 +755,7 @@ begin
   Name := Lowercase(FileName);
   if Pos('\', Name) = 0 then
     Result := (Name = Lowercase('{#AppExe}')) or (Name = Lowercase('{#McpExe}')) or (Name = '{#OldAppExe}') or
-              (Pos('linkdownloader.previous-', Name) = 1)
+              (Pos('fetchdeck.previous-', Name) = 1)
   else if (Name = 'ffmpeg\ffmpeg.exe') or (Name = 'ffmpeg\ffprobe.exe') then
     Result := FileExists(Dir + '_internal\pan-engine.exe')
   else
@@ -824,7 +824,7 @@ begin
     RemoveDir(Dir + 'ffmpeg');
   end;
   for I := 0 to 9 do DelTree(Dir + '_internal-' + IntToStr(I) + '*', False, True, True);
-  DelTree(Dir + 'LinkDownloader.previous-*.exe', False, True, False);
+  DelTree(Dir + 'FetchDeck.previous-*.exe', False, True, False);
   DelTree(Dir + 'is-??????????.tmp', False, True, False);      // 装到一半断电，安装程序自己的临时文件
   DeleteFile(Dir + '{#AppExe}');
   DeleteFile(Dir + '{#McpExe}');

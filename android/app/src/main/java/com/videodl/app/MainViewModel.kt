@@ -295,7 +295,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         codecPref = prefs.getString("codec_pref", null)?.takeIf { it == "quality" || it == "best" || it in CODECS } ?: "compat"
         showHdr = prefs.getBoolean("show_hdr", true)
         connections = prefs.getInt("connections", 8).coerceIn(1, 32)
-        autoCoreUpdate = prefs.getBoolean("auto_core_update", true)
+        autoCoreUpdate = prefs.getBoolean("auto_core_update", false)
         coreChannel = if (prefs.getString("core_channel", "stable") == "nightly") "nightly" else "stable"
         showTips = prefs.getBoolean("show_tips", true)
         checkAppUpdate = prefs.getBoolean("check_app_update", true)

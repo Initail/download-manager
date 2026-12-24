@@ -33,8 +33,6 @@ import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -43,19 +41,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.PI
-import kotlin.math.acos
-import kotlin.math.cos
-import kotlin.math.hypot
 import kotlin.math.sin
-import kotlin.math.tan
 
 val P: Palette @Composable get() = LocalPalette.current
 
-// ================================================================ 星芒标志
+// ================================================================ 下载标记标志
 
-private val RAYS = floatArrayOf(0.300f, 0.214f, 0.270f, 0.206f, 0.188f, 0f, 0.180f, 0.274f, 0.202f, 0.288f)
-
-/** 应用标志（星芒 + 下载箭头，和图标同一图形）。busy 时星芒依次伸缩、箭头轻点，像 Claude 在「思考」。 */
 @Composable
 fun Spark(size: Dp, busy: Boolean = false, color: Color = P.brand, modifier: Modifier = Modifier) {
     var t by remember { mutableFloatStateOf(-1f) }
@@ -69,54 +60,20 @@ fun Spark(size: Dp, busy: Boolean = false, color: Color = P.brand, modifier: Mod
 
 private fun DrawScope.drawSpark(color: Color, t: Float?) {
     val s = minOf(this.size.width, this.size.height)
-    val T = s / 0.80f
-    translate(this.size.width / 2 - 0.5f * T, this.size.height / 2 - 0.44f * T) {
-        val cx = 0.5f * T
-        val cy = 0.415f * T
-        val period = 1.3f
-        RAYS.forEachIndexed { i, len ->
-            if (len == 0f) return@forEachIndexed
-            val k = if (t == null) 1f else 1f + 0.17f * sin(t * 2 * PI.toFloat() / period - i * 0.85f)
-            rotate(-90f + 36f * i, pivot = Offset(cx, cy)) { drawPath(ray(cx, cy, len * T * k, 0.092f * T, 0.068f * T), color) }
+    val k = s / 24f
+    val dy = if (t == null) 0f else 0.9f * sin(t * 2f * PI.toFloat())
+    fun shape(points: List<Pair<Float, Float>>, offset: Float) {
+        val path = Path()
+        points.forEachIndexed { i, (x, y) ->
+            if (i == 0) path.moveTo(x * k, (y + offset) * k) else path.lineTo(x * k, (y + offset) * k)
         }
-        drawCircle(color, 0.094f * T, Offset(cx, cy))
-        val dy = if (t == null) 0f else 0.03f * T * (0.5f - 0.5f * cos(t * 2 * PI.toFloat() / period))
-        val sw = 0.080f * T
-        drawRoundRect(color, Offset(cx - sw / 2, cy), Size(sw, 0.242f * T + dy), CornerRadius(sw / 2))
-        val hy = cy + 0.222f * T + dy
-        val hx = 0.112f * T
-        drawPath(roundedTri(listOf(Offset(cx - hx, hy), Offset(cx + hx, hy), Offset(cx, cy + 0.342f * T + dy)), 0.026f * T), color)
+        path.close()
+        drawPath(path, color)
     }
-}
-
-private fun ray(cx: Float, cy: Float, length: Float, wBase: Float, wTip: Float): Path {
-    val r = wTip / 2
-    val tipX = maxOf(length - r, r)
-    return Path().apply {
-        moveTo(cx, cy - wBase / 2)
-        lineTo(cx + tipX, cy - r)
-        arcTo(Rect(cx + tipX - r, cy - r, cx + tipX + r, cy + r), -90f, 180f, false)
-        lineTo(cx, cy + wBase / 2)
-        close()
-    }
-}
-
-private fun roundedTri(pts: List<Offset>, radius: Float): Path {
-    val p = Path()
-    pts.forEachIndexed { i, cur ->
-        val prev = pts[(i + pts.size - 1) % pts.size]
-        val next = pts[(i + 1) % pts.size]
-        val v1 = (prev - cur).let { it / hypot(it.x, it.y) }
-        val v2 = (next - cur).let { it / hypot(it.x, it.y) }
-        val ang = acos((v1.x * v2.x + v1.y * v2.y).coerceIn(-1f, 1f))
-        val d = radius / tan(ang / 2)
-        val a = cur + v1 * d
-        val b = cur + v2 * d
-        if (i == 0) p.moveTo(a.x, a.y) else p.lineTo(a.x, a.y)
-        p.quadraticTo(cur.x, cur.y, b.x, b.y)
-    }
-    p.close()
-    return p
+    shape(listOf(10f to 2f, 14f to 2f, 14f to 10f, 17f to 7f, 19.5f to 9.5f, 12f to 17f,
+        4.5f to 9.5f, 7f to 7f, 10f to 10f), dy)
+    shape(listOf(2f to 15f, 5.5f to 15f, 5.5f to 19f, 18.5f to 19f, 18.5f to 15f,
+        22f to 15f, 22f to 22f, 2f to 22f), 0f)
 }
 
 // ================================================================ 小组件
@@ -154,7 +111,7 @@ fun Tag(text: String, bg: Color, fg: Color, onClick: (() -> Unit)? = null) {
 // 一行里放不下时（系统字体调大了）按钮上的字自动缩小一点，不会被切掉
 internal val ButtonText = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = 14.sp, stepSize = 0.5.sp)
 
-/** 主按钮：黑底白字胶囊（深色模式反过来），像 Claude 的「新建会话」 */
+/** 主按钮：黑底白字胶囊（深色模式反过来），像 桌面端 的「新建会话」 */
 @Composable
 fun PrimaryButton(text: String, modifier: Modifier = Modifier, icon: ImageVector? = null, enabled: Boolean = true,
                   color: Color? = null, onClick: () -> Unit) {
@@ -240,7 +197,7 @@ fun Avatar(text: String, size: Dp = 36.dp, color: Color = P.accent, image: Image
     }
 }
 
-/** 页面顶栏：返回 + 居中标题 + 右侧操作（Claude 手机版设置页的样子） */
+/** 页面顶栏：返回 + 居中标题 + 右侧操作 */
 @Composable
 fun TopBar(title: String, onBack: () -> Unit, actions: @Composable RowScope.() -> Unit = {}) {
     Box(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 6.dp)) {

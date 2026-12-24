@@ -32,7 +32,7 @@ class Workspace(unittest.TestCase):
         assistant.prepare()
         self.assertTrue(assistant.ready())
         # 软件换了位置（免安装版换文件夹）：下次打开软件时，记着的程序位置跟着变
-        moved = Assistant(Runtime(self.root / 'home', self.root / 'out', (r'D:\新位置\LinkDownloaderMCP.exe',), chat=self.project))
+        moved = Assistant(Runtime(self.root / 'home', self.root / 'out', (r'D:\新位置\FetchDeckMCP.exe',), chat=self.project))
         moved.refresh()
         self.assertIn('新位置', (self.project / '.mcp.json').read_text('utf-8'))
         (self.project / 'AGENTS.md').write_bytes(b'mine')
@@ -148,17 +148,17 @@ class Workspace(unittest.TestCase):
 
     def test_snippets_survive_spaces_and_chinese_in_the_path(self):
         assistant = Assistant(Runtime(self.root, self.root, self.command, chat=self.project))
-        for kind, start in (('claude', 'claude mcp add --scope user link_downloader -- "'),
-                            ('codex', 'codex mcp add link_downloader -- "')):
+        for kind, start in (('claude', 'claude mcp add --scope user fetchdeck -- "'),
+                            ('codex', 'codex mcp add fetchdeck -- "')):
             text = assistant.snippet(kind)
             self.assertTrue(text.startswith(start), text)
             self.assertTrue(text.endswith(self.command[0] + '"'), text)
-        server = json.loads(assistant.snippet('json'))['mcpServers']['link_downloader']
+        server = json.loads(assistant.snippet('json'))['mcpServers']['fetchdeck']
         self.assertEqual((server['command'], server['args']), (self.command[0], []))
 
     def test_snippets_in_a_real_powershell(self):
         """路径里有括号、&、单引号、$、中文引号：在 PowerShell 里粘贴运行，收到的还是原来的路径"""
-        paths = [r'D:\下载(1)\LinkDownloaderMCP.exe', r"E:\a & b; it's $home`n\我的“软件”\LinkDownloaderMCP.exe"]
+        paths = [r'D:\下载(1)\FetchDeckMCP.exe', r"E:\a & b; it's $home`n\我的“软件”\FetchDeckMCP.exe"]
         lines = [Assistant(Runtime(self.root, self.root, (path,))).snippet(kind) for path in paths for kind in ('claude', 'codex')]
         script = ('[Console]::OutputEncoding=[Text.Encoding]::UTF8\nfunction claude { $args[-1] }\nfunction codex { $args[-1] }\n'
                   + '\n'.join(lines))
@@ -195,14 +195,14 @@ class Workspace(unittest.TestCase):
         self.assertEqual(list(codex), ['mcp_servers'])
         self.assertEqual(list(claude), ['mcpServers'])
         for client in [codex['mcp_servers'], claude['mcpServers']]:
-            server = client['link_downloader']
+            server = client['fetchdeck']
             self.assertEqual([server['command'], *server['args']], [*command])
             self.assertNotIn('env', server)
-        a = self.project / '.agents/skills/link-downloader'
-        b = self.project / '.claude/skills/link-downloader'
+        a = self.project / '.agents/skills/fetchdeck'
+        b = self.project / '.claude/skills/fetchdeck'
         self.assertEqual((a / 'SKILL.md').read_bytes(), (b / 'SKILL.md').read_bytes())
         self.assertIn('choose_download', (a / 'SKILL.md').read_text('utf-8'))
-        self.assertIn('link-downloader', (a / 'agents/openai.yaml').read_text('utf-8'))
+        self.assertIn('fetchdeck', (a / 'agents/openai.yaml').read_text('utf-8'))
         for name in ['AGENTS.md', 'CLAUDE.md']:
             rules = (self.project/name).read_text('utf-8')
             for term in ('链接', 'inspect_media', 'next_step', 'ask', 'answers', 'choose_download', 'reply', 'not_submitted', 'get_status'):

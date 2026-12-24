@@ -144,7 +144,7 @@ class TgPicker {
 /**
  * Telegram 频道 / 群组 / 机器人 / 收藏夹：解析（打开、分类扫描）、登录、下载。和网盘共用后台引擎（PanEngine，Telegram 部分见
  * pan/internal/provider/telegram）；每点一次「下载」是一批任务，和网盘的批次放在一起（PanModel.batches）。
- * 文件存到「下载/链接解析下载器/Telegram/频道名」。
+ * 文件存到「下载/FetchDeck/Telegram/频道名」。
  */
 class TgModel(private val vm: MainViewModel, private val app: Application) {
     val shares = mutableStateListOf<TgShare>()

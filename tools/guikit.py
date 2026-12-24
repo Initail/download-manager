@@ -43,7 +43,7 @@ from unittest import mock
 from testkit import ROOT, sandbox
 
 BOX = sandbox()
-DATA = os.path.join(BOX, 'VideoDownloader')
+DATA = os.path.join(BOX, 'FetchDeck')
 SAVE = os.path.join(BOX, '下载')
 APPDIR = os.path.join(ROOT, 'app')
 SHOTS = os.environ.get('VD_SHOTS', '')          # 设成一个文件夹：看过的每一页、每个弹窗都存一张图（改界面前后各跑一遍可以对着看）
@@ -59,7 +59,7 @@ OPENED = []             # 想用别的程序打开的文件、网页（只记下
 FILES = []              # 选文件的窗口要「选中」哪些
 BILI_QR = ['waiting']   # 问 B站「扫了没有」时回什么
 SEEN = set()            # 真的开过的弹窗：模块.类名
-LIST = os.path.join(ROOT, 'tools', 'gui_items.txt')         # 每个测试里应当看得见哪些字
+LIST = os.path.join(ROOT, 'tools', 'gui_items_macos.txt' if sys.platform == 'darwin' else 'gui_items.txt')
 SAVE_LIST = os.environ.get('VD_ITEMS') == 'save'
 WORDS = {}              # 这一条测试里看得见的：(在哪一类东西上, 按钮 / 菜单 / 文字……, 字)。用字典，记得先后
 
@@ -286,7 +286,7 @@ def guard():
         # 开程序：换 __init__，不换整个类（yt_dlp 会继承它）。QProcess 是另一条路（设置里更新内核用它跑 pip）
         (subprocess.Popen, '__init__', deny('想开程序', lambda _self, args=(), *_a, **_k: args)),
         (QProcess, 'start', deny('想开程序', lambda *a: a[1:])),
-        (os, 'startfile', opened('startfile')), (QDesktopServices, 'openUrl', opened('openUrl')),
+        (gui.desktop_files, 'open_item', opened('startfile')), (QDesktopServices, 'openUrl', opened('openUrl')),
         # 各页和控件也会直接导入这个函数，逐处替换，真正的进程启动仍由上面拦截。
         *((mod, 'reveal_in_explorer', opened('reveal')) for mod in app_modules().values()
           if vars(mod).get('reveal_in_explorer') is gui.reveal_in_explorer),
@@ -685,6 +685,10 @@ def look(w, name='', now=False):
 def _plain(text):
     """每次不一样的去掉：数字写成 N，路径写成 <路径>，几分钟前都算「刚刚」；太长的只留前面"""
     text = re.sub(r'<[^>]+>', '', text)
+    if sys.platform == 'darwin' and BOX.startswith('/'):
+        # Finder 用户目录和随机临时目录会被控件折行或截短。
+        text = re.sub(r'/(?:private/)?var/folders/[^\s，。；：！？、（）]+|/tmp/vd-test-[^\s，。；：！？、（）]+',
+                      '<路径>', text.replace('/\u200b', '/'))
     # TEMP 可能有空格。只有本次测试的目录前缀可以跨空格，路径后面的操作文字仍须核对。
     if ' ' in BOX and ':' in text:
         # 详情页在斜杠、下划线、长单词等位置加断行机会，评论窗口会从中间缩短路径。
@@ -747,7 +751,7 @@ def same_as_list(test):
     gone = [x for x in sorted(want.get(test, ())) if x not in WORDS]
     more = [x for x in WORDS if not any(x in had for had in want.values())]
     if gone or more:
-        raise AssertionError('看得见的东西和 tools/gui_items.txt 不一样（界面真的改了的话，怎么重新写见 guikit.py 开头）：'
+        raise AssertionError(f'看得见的东西和 {os.path.basename(LIST)} 不一样（界面真的改了的话，怎么重新写见 guikit.py 开头）：'
                              + ''.join(f'\n  少了  {"  ".join(x)}' for x in gone) + ''.join(f'\n  多了  {"  ".join(x)}' for x in more))
 
 

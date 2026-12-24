@@ -24,7 +24,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 
 /**
- * 向 Claude 应用看齐的暖色调主题，颜色令牌和电脑版 app/theme.py 一致（见 界面设计/设计说明.md）。
+ * FetchDeck 冷灰与青绿色主题，颜色令牌和电脑版 app/theme.py 一致（见 界面设计/设计说明.md）。
  */
 data class Palette(
     val dark: Boolean,
@@ -37,35 +37,35 @@ data class Palette(
     val track: Color, val tooltip: Color, val onTooltip: Color, val scrim: Color,
 )
 
-// 颜色参照 Claude 官方应用的新版（v2）配色，和电脑版 app/theme.py 一致：
+// FetchDeck 跨端颜色，和电脑版 app/theme.py 一致：
 // 浅色是偏中性的暖白；深色背景用纯黑（官方是 #151515，按用户要求改纯黑，OLED 屏上不发光），卡片、输入框用官方深灰分层。
 val LightPalette = Palette(
     dark = false,
-    bg = Color(0xFFF9F9F7), sidebar = Color(0xFFF3F3F0), surface = Color.White, subtle = Color(0xFFF0EFEC),
-    chip = Color(0xFFF6F6F4), hover = Color(0x0D1E1E1D), selected = Color(0xFFE7E6E1),
-    border = Color(0x1C1E1E1D), borderStrong = Color(0x331E1E1D),
-    text = Color(0xFF131313), text2 = Color(0xFF383835), text3 = Color(0xFF7B7974), text4 = Color(0xFFA5A49A),
-    brand = Color(0xFFD97757), accent = Color(0xFFC6613F), accentOff = Color(0xFFE9B9A7), onAccent = Color.White,
-    tintAccent = Color(0x21D97757),
-    primary = Color(0xFF131313), onPrimary = Color(0xFFF9F9F7), primaryOff = Color(0xFFD2D1C7),
+    bg = Color(0xFFF5F8FA), sidebar = Color(0xFFEEF2F5), surface = Color.White, subtle = Color(0xFFEDF1F4),
+    chip = Color(0xFFF5F7F9), hover = Color(0x0D192536), selected = Color(0xFFD9E1E8),
+    border = Color(0x1C192536), borderStrong = Color(0x33192536),
+    text = Color(0xFF121B26), text2 = Color(0xFF344252), text3 = Color(0xFF596979), text4 = Color(0xFF8495A5),
+    brand = Color(0xFF00877F), accent = Color(0xFF00766F), accentOff = Color(0xFFA5CEC9), onAccent = Color.White,
+    tintAccent = Color(0x2100877F),
+    primary = Color(0xFF121B26), onPrimary = Color(0xFFF5F8FA), primaryOff = Color(0xFFCAD5DD),
     ok = Color(0xFF3F7A2E), tintOk = Color(0x244F8A3A), err = Color(0xFFC0392F), tintErr = Color(0x1CD03B3B),
     warn = Color(0xFF9A6A12), info = Color(0xFF256ABF), tintInfo = Color(0x1F2370CD),
-    track = Color(0xFFE7E6E1), tooltip = Color(0xFF131313), onTooltip = Color(0xFFF9F9F7), scrim = Color(0x52131313),
+    track = Color(0xFFD9E1E8), tooltip = Color(0xFF121B26), onTooltip = Color(0xFFF5F8FA), scrim = Color(0x52121B26),
 )
 
-// 深色：从官方 App 截图取色——页面 #191919，侧边栏 #1f1f1f，卡片 / 弹窗 #1f1f1f，选中 #404040
+// 深色：从官方 App 截图取色——页面 #101419，侧边栏 #171e26，卡片 / 弹窗 #171e26，选中 #293e46
 val DarkPalette = Palette(
     dark = true,
-    bg = Color(0xFF191919), sidebar = Color(0xFF1F1F1F), surface = Color(0xFF1F1F1F), subtle = Color(0xFF242424),
-    chip = Color(0xFF1F1F1F), hover = Color(0x0FFFFFFF), selected = Color(0xFF404040),
+    bg = Color(0xFF101419), sidebar = Color(0xFF171E26), surface = Color(0xFF171E26), subtle = Color(0xFF202A36),
+    chip = Color(0xFF171E26), hover = Color(0x0FFFFFFF), selected = Color(0xFF293E46),
     border = Color(0x1AFFFFFF), borderStrong = Color(0x2BFFFFFF),
-    text = Color(0xFFF9F9F7), text2 = Color(0xFFC3C2B7), text3 = Color(0xFF97958D), text4 = Color(0xFF6D6B67),
-    brand = Color(0xFFD97757), accent = Color(0xFFC6613F), accentOff = Color(0xFF5A3628), onAccent = Color.White,
-    tintAccent = Color(0x2ED97757),
-    primary = Color(0xFFF9F9F7), onPrimary = Color(0xFF131313), primaryOff = Color(0xFF454442),
+    text = Color(0xFFF5F8FA), text2 = Color(0xFFC5D0DA), text3 = Color(0xFF9BAFC1), text4 = Color(0xFF738393),
+    brand = Color(0xFF00877F), accent = Color(0xFF00766F), accentOff = Color(0xFF255456), onAccent = Color.White,
+    tintAccent = Color(0x2E00877F),
+    primary = Color(0xFFF5F8FA), onPrimary = Color(0xFF121B26), primaryOff = Color(0xFF454442),
     ok = Color(0xFF8CC26A), tintOk = Color(0x474F8A3A), err = Color(0xFFEB6263), tintErr = Color(0x3DD03B3B),
     warn = Color(0xFFDCAA4F), info = Color(0xFF5598E7), tintInfo = Color(0x3D2370CD),
-    track = Color(0xFF2C2C2C), tooltip = Color(0xFFF9F9F7), onTooltip = Color(0xFF131313), scrim = Color(0x8C000000),
+    track = Color(0xFF2C2C2C), tooltip = Color(0xFFF5F8FA), onTooltip = Color(0xFF121B26), scrim = Color(0x8C000000),
 )
 
 // 纯黑（OLED）：背景纯黑，并针对纯黑的毛病做了处理（和电脑版 app/theme.py 的 OLED 一致）：
@@ -77,19 +77,19 @@ val OledPalette = Palette(
     chip = Color(0xFF121212), hover = Color(0x0FFFFFFF), selected = Color(0xFF1E1E1E),
     border = Color(0x1FFFFFFF), borderStrong = Color(0x33FFFFFF),
     text = Color(0xFFE2E1DC), text2 = Color(0xFFB5B3AB), text3 = Color(0xFF8E8C85), text4 = Color(0xFF64625D),
-    brand = Color(0xFFD97757), accent = Color(0xFFC6613F), accentOff = Color(0xFF4D2F24), onAccent = Color(0xFFF4F3EF),
-    tintAccent = Color(0x29D97757),
+    brand = Color(0xFF00877F), accent = Color(0xFF00766F), accentOff = Color(0xFF194142), onAccent = Color(0xFFF4F3EF),
+    tintAccent = Color(0x2900877F),
     primary = Color(0xFFD9D8D2), onPrimary = Color(0xFF121212), primaryOff = Color(0xFF3A3936),
     ok = Color(0xFF93B885), tintOk = Color(0x384F8A3A), err = Color(0xFFE07A72), tintErr = Color(0x33D03B3B),
     warn = Color(0xFFD6AD62), info = Color(0xFF86AEE0), tintInfo = Color(0x332370CD),
-    track = Color(0xFF242424), tooltip = Color(0xFFE2E1DC), onTooltip = Color(0xFF121212), scrim = Color(0xB8000000),
+    track = Color(0xFF202A36), tooltip = Color(0xFFE2E1DC), onTooltip = Color(0xFF121212), scrim = Color(0xB8000000),
 )
 
 val LocalPalette = staticCompositionLocalOf { LightPalette }
 
 /**
- * 字体和 Claude 应用一样：中文用手机系统字体；英文正文 VDSans（Hanken Grotesk）、标题 VDSerif（Source Serif 4），
- * 都是最接近 Claude 字体的开源字体（SIL OFL 1.1，见 assets/licenses/fonts-OFL.txt）。字体里没有中文，中文自动用系统字体。
+ * 字体和 桌面 应用一样：中文用手机系统字体；英文正文 VDSans（Hanken Grotesk）、标题 VDSerif（Source Serif 4），
+ * 都是最接近 桌面 字体的开源字体（SIL OFL 1.1，见 assets/licenses/fonts-OFL.txt）。字体里没有中文，中文自动用系统字体。
  */
 private val DefaultSerif = FontFamily(Font(R.font.vdserif_regular, FontWeight.Normal), Font(R.font.vdserif_semibold, FontWeight.SemiBold))
 private val DefaultSans = FontFamily(Font(R.font.vdsans_regular, FontWeight.Normal), Font(R.font.vdsans_medium, FontWeight.Medium),

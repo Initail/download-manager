@@ -1,7 +1,7 @@
 """内置浏览器：独立配置的 Edge / Chrome / Brave + Chrome DevTools 协议（CDP）。
 
 不内嵌浏览器内核（QtWebEngine 会让安装包大 100 MB 以上），而是用电脑上已有的浏览器，
-给它一个只属于本软件的配置目录（%APPDATA%\\VideoDownloader\\browser，见 profile_dir），通过 CDP 和它说话：
+给它一个只属于本软件的配置目录（%APPDATA%\\FetchDeck\\browser，见 profile_dir），通过 CDP 和它说话：
 - 网站登录：在这个浏览器窗口里登录网站，再让浏览器把它自己解密好的 Cookie 交出来
   （新版 Chrome / Edge 的 Cookie 加了密，从外面读不出来；这样就绕开了）。
 - 网页资源嗅探：页面真正播放视频时监听网络请求（见 sniffer.py）。
@@ -16,6 +16,7 @@ import logging
 import json
 import os
 import subprocess
+import sys
 import threading
 import time
 
@@ -63,6 +64,15 @@ def prefer(name):
 
 def installed():
     """电脑上装了哪些：[(名字, 路径)]，优先的在前面。"""
+    if sys.platform == 'darwin':
+        found = []
+        for name, app in (('Edge', 'Microsoft Edge'), ('Chrome', 'Google Chrome'), ('Brave', 'Brave Browser')):
+            for root in ('/Applications', os.path.expanduser('~/Applications')):
+                path = os.path.join(root, app + '.app', 'Contents', 'MacOS', app)
+                if os.path.isfile(path) and os.access(path, os.X_OK):
+                    found.append((name, path))
+                    break
+        return found
     env = os.environ.get
     roots = [env('ProgramFiles(x86)'), env('ProgramFiles'), env('LOCALAPPDATA')]
     out = []
@@ -85,7 +95,7 @@ def find_browser(name=''):
 
 
 def available():
-    return os.name == 'nt' and bool(find_browser()[0])
+    return sys.platform in ('win32', 'darwin') and bool(find_browser()[0])
 
 
 def owner():
@@ -301,7 +311,11 @@ class Browser:
             pass
         if self.proc.poll() is None:
             # 浏览器是多进程的：连它启动的子进程一起结束
-            _kill_pid(self.proc.pid, force=True)
+            if sys.platform == 'darwin':
+                self.proc.kill()
+                self.proc.wait(timeout=4)
+            else:
+                _kill_pid(self.proc.pid, force=True)
         try:
             os.remove(self._port_file)
         except OSError:
@@ -314,10 +328,16 @@ class Browser:
 # 这样打开的浏览器会锁住自己的 Cookie 数据库，开着的时候读不了：等用户登录好、关掉窗口（或者点「完成」由软件替他关），
 # 再像平时刷新登录那样在后台无界面地启动一下、通过调试端口读出 Cookie（那时没有网页要打开，不影响登录）。
 _NO_WINDOW = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
+_plain = None  # macOS 只管理本程序自己启动的独立登录进程
 
 
 def _kill_pid(pid, force=False):
     """结束浏览器进程。force=False：像点 × 一样正常关闭；True：强制结束，连它启动的子进程一起。"""
+    if sys.platform == 'darwin':
+        proc = _plain
+        if proc and proc.pid == pid and proc.poll() is None:
+            proc.kill() if force else proc.terminate()
+        return
     cmd = ['taskkill', '/F', '/T', '/PID', str(pid)] if force else ['taskkill', '/PID', str(pid)]
     subprocess.run(cmd, capture_output=True, creationflags=_NO_WINDOW)
 
@@ -325,6 +345,9 @@ def _kill_pid(pid, force=False):
 def profile_processes():
     """用我们的配置目录（profile_dir，几个浏览器的开头都一样）运行着的浏览器进程：[(进程号, 是不是主进程)]。
     后台打开网页用的（webpage.py，browser-page-…）不算：它没有窗口，自己会关。"""
+    if sys.platform == 'darwin':
+        proc = _plain
+        return [(proc.pid, True)] if proc and proc.poll() is None else []
     needle = PROFILE_DIR.replace("'", "''")
     names = ' OR '.join(f"Name='{k[1]}'" for k in _KNOWN)
     ps = (f"Get-CimInstance Win32_Process -Filter \"{names}\" | "
@@ -353,8 +376,11 @@ def open_plain(url, name=''):
     if profile_processes():
         close_plain()
     from .stdio import quiet_popen
-    quiet_popen([exe, f'--user-data-dir={_make_profile(name)}', '--no-first-run', '--no-default-browser-check',
-                 '--disable-background-mode', url])
+    global _plain
+    proc = quiet_popen([exe, f'--user-data-dir={_make_profile(name)}', '--no-first-run', '--no-default-browser-check',
+                        '--disable-background-mode', url])
+    if sys.platform == 'darwin':
+        _plain = proc
 
 
 def plain_open():

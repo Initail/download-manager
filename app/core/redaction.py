@@ -47,4 +47,6 @@ def redact(text):
         if '@' in text:
             text = _USERINFO.sub(r'\1***@', text)
         text = _HOME.sub('%USERPROFILE%', text)
+    if '/Users/' in text:
+        text = re.sub(r'/Users/[^/\s:*?"<>|]+', '~', text)
     return text

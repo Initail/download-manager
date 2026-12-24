@@ -11,7 +11,7 @@ work = os.environ['LD_BUILD']
 datas.append((os.path.join(work, 'assets', 'build-info.txt'), '.'))
 datas += [(os.path.join('notices', name + '.txt'), 'notices') for name in ('common', 'windows')]
 # AI 助手的说明书：软件准备对话文件夹时从这里复制过去（link_agent/workspace.py）
-datas += [('skills/link-downloader/' + name, os.path.dirname('skills/link-downloader/' + name)) for name in ('SKILL.md', 'agents/openai.yaml')]
+datas += [('skills/fetchdeck/' + name, os.path.dirname('skills/fetchdeck/' + name)) for name in ('SKILL.md', 'agents/openai.yaml')]
 with open(os.path.join(work, 'ytdlp_version.txt'), 'w', encoding='utf-8') as _f:
     _f.write(_ytv.__version__)
 datas.append((os.path.join(work, 'ytdlp_version.txt'), '.'))
@@ -63,13 +63,13 @@ import notices  # noqa: E402
 notices.check_analysis(a.pure + a.binaries + a.datas + m.pure + m.binaries + m.datas, os.path.join(work, 'pan-engine.exe'))
 pyz, mcp_pyz = PYZ(a.pure), PYZ(m.pure)
 # exe 用英文名：exe 文件名是中文时，部分电脑一启动约 5 秒就闪退（DirectWrite 抛异常，见 GitHub #5、#21），
-# 改成英文名就好；文件夹名是中文没关系，所以文件夹、快捷方式、窗口标题照旧叫「链接解析下载器」
-exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name='LinkDownloader', icon='app/icon.ico',
+# 改成英文名就好；文件夹名是中文没关系，所以文件夹、快捷方式、窗口标题照旧叫「FetchDeck」
+exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name='FetchDeck', icon='app/icon.ico',
           console=False, upx=False)
 # 启动失败时不弹带本机路径的报错窗口（agent_main.py 自己处理）
-mcp = EXE(mcp_pyz, m.scripts, [], exclude_binaries=True, name='LinkDownloaderMCP', icon='app/icon.ico',
+mcp = EXE(mcp_pyz, m.scripts, [], exclude_binaries=True, name='FetchDeckMCP', icon='app/icon.ico',
           console=False, disable_windowed_traceback=True, upx=False)
-coll = COLLECT(exe, mcp, a.binaries, a.datas, m.binaries, m.datas, name='链接解析下载器', upx=False)
+coll = COLLECT(exe, mcp, a.binaries, a.datas, m.binaries, m.datas, name='FetchDeck', upx=False)
 
 # 安装版与免安装版共用脚本和 PYZ。只有安装版入口使用按版本隔离的运行库。
 import shutil  # noqa: E402

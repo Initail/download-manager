@@ -1,6 +1,6 @@
 """B站扫码登录 + 登录自动续期。
 
-登录信息保存在用户数据目录（%APPDATA%\\VideoDownloader），源码版和打包版共用一份，也不会随程序文件夹被拷走。
+登录信息保存在用户数据目录（%APPDATA%\\FetchDeck），源码版和打包版共用一份，也不会随程序文件夹被拷走。
 Cookie 和续期令牌都加密保存（bilibili.bin / bilibili_meta.bin，见 secure_store.py）；2.5 之前的明文文件
 第一次读取时自动加密并删除。
 B站网页登录的 SESSDATA 有效期较短，网页版靠 refresh_token 定期换新；这里按同样的流程自动续期。
@@ -15,9 +15,8 @@ import time
 import urllib.parse
 
 from . import APP_VERSION, secure_store
-from .config import ROOT
+from .config import ROOT, DATA as DATA_DIR
 
-DATA_DIR = os.path.join(os.environ.get('APPDATA') or os.path.expanduser('~'), 'VideoDownloader')
 COOKIE_PATH = os.path.join(DATA_DIR, 'bilibili.bin')
 META_PATH = os.path.join(DATA_DIR, 'bilibili_meta.bin')
 # 2.5 之前的明文文件（更早的版本还放在程序目录的 cookies 文件夹里）
@@ -30,7 +29,7 @@ _HEADERS = {'User-Agent': _UA, 'Referer': 'https://www.bilibili.com/'}
 
 # 开着代理、出口在国外时，B站 常常把「自称浏览器、连接方式又不像」的一律拦下（HTTP 412），头一次问也拦；报自己的名字就给看。
 # 国内直连没有这回事，平时照旧。刚才还给、问多了才拦的，是真的太频繁：不换名字，照样停下来
-OWN_NAME = f'LinkDownloader/{APP_VERSION}'
+OWN_NAME = f'FetchDeck/{APP_VERSION}'
 _own_name = threading.Event()
 _settled = {}       # 哪一类网页、接口，什么时候有过准话（给看了，或者报了名字也不给）：十分钟里不再换名字问
 

@@ -468,6 +468,13 @@ class GalleryCancelTest(unittest.TestCase):
         self.assertEqual([self.settle(t).status for t in both], [core.DONE] * 2)
         self.assertEqual(sorted(self.inside().values()), ['aa', 'bb'])
 
+    @unittest.skipUnless(sys.platform == 'darwin', 'Mac 文件名的 Unicode 等价形式')
+    def test_unicode_gallery_names(self):
+        self.text, self.gate = None, threading.Barrier(4)
+        both = [self.make(post, 2, title, wait=False) for post, title in (('a', 'Café'), ('b', 'Cafe\u0301'))]
+        self.assertEqual([self.settle(t).status for t in both], [core.DONE] * 2)
+        self.assertEqual(sorted(self.inside().values()), ['aa', 'bb'])
+
     def test_same_title_while_unplugged(self):
         """甲「旅行」早就下好了，盘没插时给同名的乙点了下载，插上再点重试：乙存进自己的文件夹。
         原来马上显示「已存在」，打开全是甲的图"""
@@ -960,7 +967,7 @@ class PortableZipTest(unittest.TestCase):
         sys.path.insert(0, os.path.join(ROOT, 'tools'))
         import make_portable_zip as mpz
         d = tempfile.mkdtemp(dir=_TMP)
-        for rel in ('LinkDownloader.exe', '_internal/app/fonts/OFL.txt', '_internal/certifi/cacert.pem', 'ffmpeg/ffmpeg.exe'):
+        for rel in ('FetchDeck.exe', '_internal/app/fonts/OFL.txt', '_internal/certifi/cacert.pem', 'ffmpeg/ffmpeg.exe'):
             os.makedirs(os.path.dirname(os.path.join(d, rel)) or d, exist_ok=True)
             open(os.path.join(d, rel), 'wb').close()
         self.assertEqual(mpz.find_personal(d), [])

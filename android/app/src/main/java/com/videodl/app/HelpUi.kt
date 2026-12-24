@@ -49,13 +49,13 @@ private fun matches(e: HelpEntry, q: String): Boolean {
     return words.all { it in hay }
 }
 
-fun copyQq(ctx: Context, vm: MainViewModel) {
-    val qq = vm.help?.optString("qq")?.ifEmpty { null } ?: QQ_GROUP
-    (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("QQ", qq))
-    vm.toast("已复制 QQ 群号 $qq，打开 QQ →「加好友 / 群」里粘贴搜索")
+fun copyProject(ctx: Context, vm: MainViewModel) {
+    val project = GITHUB_URL
+    (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("FetchDeck", project))
+    vm.toast("已复制项目地址")
 }
 
-const val QQ_GROUP = "1139904997"
+
 private val NUMBERED = Regex("^\\d+\\. ")
 
 /** 一段正文：每行一段，「· 」开头的是列表项，**粗体** */
@@ -83,11 +83,11 @@ fun HelpContent(vm: MainViewModel) {
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Surface(shape = RoundedCornerShape(18.dp), color = P.subtle) {
             Column(Modifier.padding(16.dp)) {
-                Text((h?.optString("qq_text")?.ifEmpty { null } ?: "还有问题？加 QQ 交流群 $QQ_GROUP，和其他用户、作者一起交流") + "。",
+                Text((h?.optString("support_text")?.ifEmpty { null } ?: "查看项目说明、版本和反馈入口") + "。",
                     fontSize = 14.sp, color = P.text2, lineHeight = 21.sp)
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PrimaryButton("复制群号", icon = LineIcons.Copy) { copyQq(ctx, vm) }
+                    PrimaryButton("复制项目地址", icon = LineIcons.Copy) { copyProject(ctx, vm) }
                     OutlineButton("再看一遍新手引导") { vm.openTour() }
                 }
             }
@@ -123,7 +123,7 @@ fun HelpContent(vm: MainViewModel) {
                 }
             }
         }
-        if (!any) Text("没有找到相关的帮助。换个词试试，或者加 QQ 群 $QQ_GROUP 问问。", fontSize = 14.sp, color = P.text3,
+        if (!any) Text("没有找到相关的帮助。请换个词试试。", fontSize = 14.sp, color = P.text3,
             lineHeight = 21.sp, modifier = Modifier.padding(6.dp))
     }
 }

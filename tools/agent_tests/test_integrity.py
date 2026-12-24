@@ -115,7 +115,7 @@ class Filesystem(unittest.TestCase):
 
     def test_default_receipt_does_not_disclose_windows_account(self):
         profile = self.root / 'synthetic-profile'
-        output = profile / 'Downloads' / '链接解析下载器' / 'AI 下载'
+        output = profile / 'Downloads' / 'FetchDeck' / 'AI 下载'
         path = output / '下载 - 测试' / '视频.mp4'
         path.parent.mkdir(parents=True)
         path.write_bytes(b'local')
@@ -123,7 +123,7 @@ class Filesystem(unittest.TestCase):
         with patch.object(Path, 'home', return_value=profile):
             report, = verify_files([dict(private)])
             self.assertEqual(report['availability'], 'available')
-            self.assertEqual(report['path'], r'%USERPROFILE%\Downloads\链接解析下载器\AI 下载\下载 - 测试\视频.mp4')
+            self.assertEqual(report['path'], r'%USERPROFILE%\Downloads\FetchDeck\AI 下载\下载 - 测试\视频.mp4')
             self.assertNotIn('synthetic-profile', str(report))
         with patch.object(Path, 'home', return_value=self.root / 'someone-else'):
             # 保存在用户文件夹以外（别的盘）时照实给出位置，不然找不到文件

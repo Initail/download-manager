@@ -18,17 +18,17 @@ import android.webkit.MimeTypeMap
 import java.io.File
 
 /**
- * 保存到手机的「下载/链接解析下载器」文件夹（Android 10+ 不需要存储权限）。网盘文件在里面的「网盘」文件夹。
+ * 保存到手机的「下载/FetchDeck」文件夹（Android 10+ 不需要存储权限）。网盘文件在里面的「网盘」文件夹。
  *
  * 保存位置（设置 → 下载 →「保存位置」，存在 settings 的 save_location / save_tree / save_hide）：
- *  - download（默认）：「下载/链接解析下载器」，图文在相册「图片/链接解析下载器」；
- *  - movies：视频存「影片/链接解析下载器」（个别手机的相册不显示「下载」里的视频），其余同默认；
+ *  - download（默认）：「下载/FetchDeck」，图文在相册「图片/FetchDeck」；
+ *  - movies：视频存「影片/FetchDeck」（个别手机的相册不显示「下载」里的视频），其余同默认；
  *  - tree：用户自己选的文件夹（系统文件夹授权，可以选「.」开头的隐藏文件夹），视频、字幕、图文、封面都放这里；
  *    save_hide 开着时文件夹里放 .nomedia，相册不显示。
- * 网盘、磁力、Telegram 是 Go 引擎直接写文件，还在「下载/链接解析下载器」里（帮助里写明了）。
+ * 网盘、磁力、Telegram 是 Go 引擎直接写文件，还在「下载/FetchDeck」里（帮助里写明了）。
  */
 object Storage {
-    const val FOLDER = "链接解析下载器"
+    const val FOLDER = "FetchDeck"
     const val DANMAKU_FOLDER = "弹幕数据"
     const val SUBS_FOLDER = "字幕"          // 主文件夹里只放视频（用户要求）
 
@@ -76,7 +76,7 @@ object Storage {
         return listOf(root, path).filter { it.isNotEmpty() }.joinToString("/").ifEmpty { "选的文件夹" }
     }
 
-    /** 视频现在存在哪（给用户看）：「下载/链接解析下载器」「影片/链接解析下载器」「内部存储/Movies/.私密」 */
+    /** 视频现在存在哪（给用户看）：「下载/FetchDeck」「影片/FetchDeck」「内部存储/Movies/.私密」 */
     fun describe(ctx: Context, video: Boolean = true): String = tree(ctx)?.let { treeLabel(it) } ?: folder(location(ctx), video)
 
     /** 选了「影片」的，只有视频放那里，声音还在「下载」（见 saveMedia） */
@@ -140,7 +140,7 @@ object Storage {
     private fun sha256(hash: java.security.MessageDigest) =
         "sha256:" + hash.digest().joinToString("") { "%02x".format(it) }
 
-    /** 下载好的视频、音频（主文件）：按保存位置存；GIF 是图片，存到相册（「图片/链接解析下载器」） */
+    /** 下载好的视频、音频（主文件）：按保存位置存；GIF 是图片，存到相册（「图片/FetchDeck」） */
     fun saveMedia(ctx: Context, src: File, displayName: String, mime: String, tree: Uri?, isCancelled: () -> Boolean): Written {
         if (mime.startsWith("image/")) return saveToPictures(ctx, src, "", displayName, mime, tree, isCancelled)
         tree?.let { return writeToTree(ctx, it, "", displayName, mime) { out -> copy(src, out, isCancelled) } }
@@ -158,7 +158,7 @@ object Storage {
         return target
     }
 
-    /** 字幕、弹幕数据这些附属文件：自选文件夹时放在它里面的子文件夹，否则在「下载/链接解析下载器/<子文件夹>」 */
+    /** 字幕、弹幕数据这些附属文件：自选文件夹时放在它里面的子文件夹，否则在「下载/FetchDeck/<子文件夹>」 */
     fun saveExtra(ctx: Context, src: File, displayName: String, mime: String, subfolder: String,
                   isCancelled: () -> Boolean, allowWrite: (Boolean) -> Boolean): Written {
         extraTree(ctx, allowWrite)?.let { return writeToTree(ctx, it, subfolder, displayName, mime) { out -> copy(src, out, isCancelled) } }
@@ -315,7 +315,7 @@ object Storage {
         }
     }.getOrNull()?.takeIf { java.io.File(it).isFile }
 
-    /** [subfolder]：在「下载/链接解析下载器」下再建一层（如「弹幕数据」）。
+    /** [subfolder]：在「下载/FetchDeck」下再建一层（如「弹幕数据」）。
      *  [isCancelled]：大文件复制中途点了「取消」就停下，写了一半的文件删掉（抛 CancellationException） */
     fun saveToDownloads(ctx: Context, src: File, displayName: String, mime: String, subfolder: String = "",
                         isCancelled: () -> Boolean = { false }): Uri {
@@ -323,7 +323,7 @@ object Storage {
         return save(ctx, MediaStore.Downloads.EXTERNAL_CONTENT_URI, dir, displayName, mime) { out -> copy(src, out, isCancelled) }
     }
 
-    /** 图文帖的图片（和实况视频）存到相册：「图片/链接解析下载器/<标题>/」。视频走视频库（同一个文件夹，相册里一起显示）。 */
+    /** 图文帖的图片（和实况视频）存到相册：「图片/FetchDeck/<标题>/」。视频走视频库（同一个文件夹，相册里一起显示）。 */
     fun saveToPictures(ctx: Context, src: File, folder: String, displayName: String, mime: String,
                        tree: Uri?, isCancelled: () -> Boolean): Written {
         tree?.let { return writeToTree(ctx, it, folder, displayName, mime) { out -> copy(src, out, isCancelled) } }
@@ -333,7 +333,7 @@ object Storage {
         return Written(save(ctx, collection, dir, displayName, mime) { out -> copy(src, out, isCancelled) })
     }
 
-    /** 封面存到相册（「图片/链接解析下载器」），统一转成 JPG，相册和各种 App 都能直接看。 */
+    /** 封面存到相册（「图片/FetchDeck」），统一转成 JPG，相册和各种 App 都能直接看。 */
     fun saveCover(ctx: Context, src: File, displayName: String, allowWrite: (Boolean) -> Boolean,
                   isCancelled: () -> Boolean): Written {
         if (isCancelled()) throw java.util.concurrent.CancellationException("已跳过封面")

@@ -43,7 +43,11 @@ class Package(TestCase):
         self.assertIn('mcp', without['main.py'])
         helper = [f'link_agent.{p.stem}' for p in (ROOT / 'link_agent').glob('*.py') if p.stem not in ('__init__', 'workspace')]
         self.load(without['agent_main.py'], ['agent_main', *helper, 'yt_dlp.extractor.youtube.jsc._builtin.deno'])
-        self.load(without['main.py'], ['app.gui', 'app.qr_import', 'link_agent.workspace'])
+        # Windows 的打包排除项不适用于 macOS 钥匙串依赖。
+        desktop = without['main.py']
+        if sys.platform == 'darwin':
+            desktop = [name for name in desktop if name not in ('cryptography', 'typing_extensions')]
+        self.load(desktop, ['app.gui', 'app.qr_import', 'link_agent.workspace'])
 
     def test_names_agree_at_every_step(self):
         name, spec, setup = runtime.PROGRAM, text('build.spec'), text('installer.iss')
@@ -64,4 +68,4 @@ class Package(TestCase):
         self.assertIn("glob('mcp*.old')", text('app', 'ai_assistant.py'))
         for file in ('SKILL.md', 'agents/openai.yaml'):
             self.assertIn(f"'{file}'", spec)
-            self.assertTrue((ROOT / 'skills' / 'link-downloader' / file).is_file())
+            self.assertTrue((ROOT / 'skills' / 'fetchdeck' / file).is_file())

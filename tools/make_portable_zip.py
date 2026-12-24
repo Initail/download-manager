@@ -1,6 +1,6 @@
 """免安装版 zip。新打包流程由 build_release.py 调用 find_personal 和 make_zip。
 
-zip 里只能有程序文件。设置、登录信息、下载历史、日志、头像这类个人数据从 2.1 起都放在 %APPDATA%\\VideoDownloader，
+zip 里只能有程序文件。设置、登录信息、下载历史、日志、头像这类个人数据从 2.1 起都放在 %APPDATA%\\FetchDeck，
 程序文件夹里本来不该有；万一有（比如手动拷进去过），这里会列出来并且不生成 zip，免得发布出去。
 
 用法：.venv\\Scripts\\python.exe tools\\make_portable_zip.py --dist <本次打包目录>
@@ -11,9 +11,9 @@ import sys
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FOLDER_NAME = '链接解析下载器'
-EXE_NAME = 'LinkDownloader.exe'          # exe 用英文名（中文 exe 名在部分电脑上一启动就闪退，见 build.spec）
-MCP_NAME = 'LinkDownloaderMCP.exe'       # AI 助手的入口
+FOLDER_NAME = 'FetchDeck'
+EXE_NAME = 'FetchDeck.exe'          # exe 用英文名（中文 exe 名在部分电脑上一启动就闪退，见 build.spec）
+MCP_NAME = 'FetchDeckMCP.exe'       # AI 助手的入口
 OLD_EXE_NAME = FOLDER_NAME + '.exe'      # 2.7.0 及以前的 exe 名，不能再打进 zip
 
 # 个人数据：文件名 / 文件夹名（不区分大小写）
@@ -83,7 +83,7 @@ def main():
         for h in hits:
             print('  ' + h)
         return 1
-    out = os.path.join(out_dir, 'installer', f'LinkDownloader-{version()}-windows.zip')
+    out = os.path.join(out_dir, 'installer', f'FetchDeck-{version()}-windows.zip')
     if os.path.lexists(out) or os.path.lexists(out + '.tmp'):
         print('已有同名压缩包或临时文件，未覆盖')
         return 1

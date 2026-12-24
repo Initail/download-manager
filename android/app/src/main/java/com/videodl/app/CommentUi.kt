@@ -195,7 +195,7 @@ fun commentKey(url: String): String {
     return url.substringBefore('#')
 }
 
-/** Python 导出到缓存目录的文件 → 「下载/链接解析下载器/评论/<视频标题> 的评论 <时间>/」 */
+/** Python 导出到缓存目录的文件 → 「下载/FetchDeck/评论/<视频标题> 的评论 <时间>/」 */
 fun saveCommentFiles(ctx: Context, r: JSONObject): CommentResult {
     val dir = File(r.getString("out_dir"))
     val folder = r.getString("folder")
@@ -324,7 +324,7 @@ fun CommentScreen(job: CommentJob, vm: MainViewModel) {
                             }
                         }
                 }
-                Text("保存到「下载/链接解析下载器/评论」，每次一个文件夹。" + estimate(job, o, vm.ytApiKey.isNotEmpty()),
+                Text("保存到「下载/FetchDeck/评论」，每次一个文件夹。" + estimate(job, o, vm.ytApiKey.isNotEmpty()),
                     fontSize = 12.sp, color = P.text3, lineHeight = 18.sp, modifier = Modifier.padding(6.dp, 0.dp, 6.dp, 6.dp))
                 Spacer(Modifier.height(12.dp))
             }
@@ -350,7 +350,7 @@ fun CommentScreen(job: CommentJob, vm: MainViewModel) {
                         Text((if (res.fresh) "已保存：" else "上次抓取（" + java.text.SimpleDateFormat("MM-dd HH:mm", java.util.Locale.CHINA)
                             .format(java.util.Date(res.time)) + "）：") + res.summary, fontSize = 14.sp, color = P.text)
                         res.notes.forEach { Text(it, fontSize = 12.sp, color = P.text3, modifier = Modifier.padding(top = 4.dp)) }
-                        Text("在「下载/链接解析下载器/评论/${res.folder}」", fontSize = 12.sp, color = P.text3,
+                        Text("在「下载/FetchDeck/评论/${res.folder}」", fontSize = 12.sp, color = P.text3,
                             modifier = Modifier.padding(top = 4.dp, bottom = 10.dp))
                         LoginNote(job, vm) { login.launch(SiteLoginActivity.intent(ctx, DOUYIN, again = it)) }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {

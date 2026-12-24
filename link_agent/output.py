@@ -1,7 +1,9 @@
 """同卷暂存，Windows 不覆盖的目录改名一次交付作品和附件。"""
 import contextlib
+import ctypes
 import os
 import secrets
+import sys
 import time
 from pathlib import Path
 
@@ -18,6 +20,14 @@ OCCUPIED = '文件已经下好，但一直被别的程序占着（多半是杀�
 def move(source, target):
     for wait in (*WAITS, None):
         try:
+            if sys.platform == 'darwin':
+                # 普通 rename 在 macOS 会覆盖空目录。只原子发布到不存在的名字。
+                rename = ctypes.CDLL(None, use_errno=True).renamex_np
+                rename.argtypes = (ctypes.c_char_p, ctypes.c_char_p, ctypes.c_uint)
+                if rename(os.fsencode(source), os.fsencode(target), 0x4):  # RENAME_EXCL
+                    code = ctypes.get_errno()
+                    raise OSError(code, os.strerror(code))
+                return
             return os.rename(source, target)
         except PermissionError:
             if wait is None:
@@ -32,7 +42,8 @@ def identity(path):
 
 def owner(st):
     # 文件还在写时，大小和最后写入时间会变。Windows 创建时间不随写入改变。
-    return [st.st_dev, st.st_ino, st.st_birthtime_ns]
+    created = st.st_birthtime_ns if hasattr(st, 'st_birthtime_ns') else int(st.st_birthtime * 1_000_000_000)
+    return [st.st_dev, st.st_ino, created]
 
 
 def cleanup(work, expected, owned):
@@ -92,7 +103,8 @@ def verify_files(records):
             continue
         # 对话可能经过远端模型。用资源管理器能直接识别的变量代替本机用户目录。
         home = next((h for h in (Path.home(), real(Path.home())) if path.is_relative_to(h)), None)
-        record['path'] = str(Path('%USERPROFILE%') / path.relative_to(home) if home else path)
+        prefix = '~' if sys.platform == 'darwin' else '%USERPROFILE%'
+        record['path'] = str(Path(prefix) / path.relative_to(home) if home else path)
         try:
             record['availability'] = 'available' if identity(path) == stamp else 'changed'
         except FileNotFoundError:

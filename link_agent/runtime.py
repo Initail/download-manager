@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 FROZEN = getattr(sys, 'frozen', False)
 NO_WINDOW = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
-PROGRAM = 'LinkDownloaderMCP.exe'
+PROGRAM = 'FetchDeckMCP.exe'
 
 
 class Problem(Exception):
@@ -82,6 +82,16 @@ def media_digest(path, identity):
 def execution_lock(path):
     """谁拿到谁来下载，同一时间只有一个进程。别人占着时得到 False。
     Windows 在进程消失时释放文件区域锁。无需按可能已被系统复用的进程号终止进程。"""
+    if sys.platform == 'darwin':
+        import fcntl
+        with check_local(path).open('a+b') as f:
+            try:
+                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                yield False
+                return
+            yield True
+        return
     import msvcrt
     with check_local(path).open('a+b') as f:
         f.seek(0)
@@ -114,11 +124,15 @@ class Runtime:
 
     def prepare(self):
         quiet_errors()
+        if sys.platform == 'darwin':
+            os.umask(0o077)
+            from app import mac_store
+            mac_store.SERVICE = mac_store.service_name(self.home)
         check_local(self.home).mkdir(parents=True, exist_ok=True)
         # 成品目录可能已被移走。仍允许查历史，只在实际访问前校验它。
         os.environ['YTDLP_NO_PLUGINS'] = '1'
         # app.config 导入时会迁移旧配置。只给本进程一个空配置，阻止该行为和日常资料访问。
-        scratch = check_local(self.home / 'isolated' / 'VideoDownloader')
+        scratch = check_local(self.home / 'isolated' / 'FetchDeck')
         scratch.mkdir(parents=True, exist_ok=True)
         marker = check_local(scratch / 'config.json')
         try:
@@ -131,10 +145,10 @@ class Runtime:
         os.environ['APPDATA'] = str(scratch.parent)
 
     def binary(self, name):
-        from app.config import ffmpeg_dir
+        from app.config import exe_name, ffmpeg_dir
         folder = ffmpeg_dir()
-        if not folder or not (path := Path(folder) / (name + '.exe')).is_file():
-            raise Problem('media_tools', '软件的 FFmpeg 组件不完整，请重新安装「链接解析下载器」。')
+        if not folder or not (path := Path(folder) / exe_name(name)).is_file():
+            raise Problem('media_tools', '软件的 FFmpeg 组件不完整，请重新安装「FetchDeck」。')
         return path
 
     def child(self, mode, **kwargs):
@@ -143,7 +157,9 @@ class Runtime:
                 'HOMEDRIVE', 'HOMEPATH', 'ProgramFiles', 'ProgramFiles(x86)', 'ProgramData', 'COMSPEC', 'PATHEXT')
         env = {k: os.environ[k] for k in keep if k in os.environ}
         env.update(PYINSTALLER_RESET_ENVIRONMENT='1', YTDLP_NO_PLUGINS='1', PYTHONUTF8='1',
-                   PATH=os.path.join(os.environ['SystemRoot'], 'System32'))
+                   PATH=os.path.join(os.environ['SystemRoot'], 'System32') if os.name == 'nt' else '/usr/bin:/bin')
+        if sys.platform == 'darwin':
+            env['HOME'] = str(Path.home())
         if self.desktop:        # 本进程的 APPDATA 已经换成隔离目录，子进程要从原来的位置找软件
             env['APPDATA'] = str(self.desktop.parent)
         return subprocess.Popen([*self.command, mode], creationflags=NO_WINDOW, cwd=self.home,
@@ -159,6 +175,12 @@ def default_runtime():
     """软件和 AI 工具启动的助手都从这里得到同一套位置。
     应用商店方式安装的 Claude、Codex 会把它们启动的程序新写进 AppData 的文件悄悄转到自己的私有目录，软件看不到，
     所以任务记录放在用户文件夹里。"""
+    if sys.platform == 'darwin' and not FROZEN:
+        user = real(Path.home())
+        command = (sys.executable, '-I', '-B', '-X', 'utf8', str(ROOT / 'agent_main.py'))
+        # 独立 stdio 服务。不接管 GUI，不读取桌面版账号、代理和在线更新目录。
+        return Runtime(user / 'Library/Application Support/DownloadManager/Agent',
+                       user / 'Downloads/FetchDeck/AI 下载', command)
     if os.name != 'nt':
         raise Problem('platform', 'AI 助手目前只支持 Windows。')
     from app.single_instance import is_standard
@@ -167,8 +189,8 @@ def default_runtime():
     command = ((str(exe.with_name(PROGRAM)),) if FROZEN else
                (str(exe.with_name('python.exe')), '-I', '-B', '-X', 'utf8', str(ROOT / 'agent_main.py')))
     # 照系统给的写：软件开没开、子进程从哪里找软件，靠的都是这个路径的原样
-    desktop = Path(os.environ.get('APPDATA') or Path.home() / 'AppData' / 'Roaming') / 'VideoDownloader'
-    home, chat = user / '.link-downloader', user / '链接解析下载器 AI'
+    desktop = Path(os.environ.get('APPDATA') or Path.home() / 'AppData' / 'Roaming') / 'FetchDeck'
+    home, chat = user / '.fetchdeck', user / 'FetchDeck AI'
     if not is_standard(desktop):
         home, chat = real(desktop) / 'ai', real(desktop) / 'ai-chat'
-    return Runtime(home, user / 'Downloads' / '链接解析下载器' / 'AI 下载', command, desktop=desktop, chat=chat)
+    return Runtime(home, user / 'Downloads' / 'FetchDeck' / 'AI 下载', command, desktop=desktop, chat=chat)

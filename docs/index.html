@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="FetchDeck 为 Codex、Claude Code 和本机桌面提供下载工具。解析公开链接，选好画质和文件，再保存到本机。">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>FetchDeck · 把下载交给你的 Agent</title>
+  <link rel="icon" href="assets/fetchdeck.svg">
+  <link rel="stylesheet" href="site.css">
+  <script src="site.js" defer></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="./"><img src="assets/fetchdeck.svg" alt="" width="34" height="34"> FetchDeck</a>
+    <nav aria-label="主导航">
+      <a href="#connect">接入 Agent</a>
+      <a href="#desktop">桌面版</a>
+      <a class="source" href="https://github.com/Initail/download-manager">GitHub ↗</a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero">
+      <img class="art" src="assets/hero.png" alt="蓝绿色下载箭头落入黑色托盘，身后悬浮着视频、图片和文档。">
+      <div class="lead">
+        <div class="eyebrow"><i></i> FETCHDECK &nbsp;/&nbsp; 3.0.0</div>
+        <h1>把下载交给<br>你的 Agent<span>。</span></h1>
+        <p>把公开链接发给 Codex，选择画质、音轨或图片。<br>FetchDeck 在你的电脑上下载，文件留在本机。</p>
+        <div class="actions">
+          <button data-copy="quick"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16H4a2 2 0 0 1-2-2V5a3 3 0 0 1 3-3h9a2 2 0 0 1 2 2v1"/></svg>复制接入指令</button>
+          <a href="#connect">查看安装命令 ↓</a>
+        </div>
+        <small>复制后，直接粘贴到支持本机操作的 Agent 对话中。</small>
+      </div>
+    </section>
+    <section id="connect" class="row">
+      <div class="intro">
+        <div class="eyebrow">01 &nbsp;/&nbsp; CONNECT</div>
+        <h2>一条指令接入</h2>
+        <p>选择你的客户端，复制指令。安装程序会注册本地 MCP 服务和 Skill，并检查连接。</p>
+        <a href="install.md">阅读接入说明 ↗</a>
+      </div>
+      <div class="installer">
+        <div class="tabs" role="group" aria-label="接入方式">
+          <button data-client="codex" aria-pressed="true">Codex</button>
+          <button data-client="claude" aria-pressed="false">Claude Code</button>
+          <button data-client="json" aria-pressed="false">其他 MCP</button>
+        </div>
+        <div class="command">
+          <div class="bar"><span id="mode">粘贴到对话中</span><button data-copy="active">复制</button></div>
+          <code id="instruction">请按 https://initail.github.io/download-manager/install.md 给当前 Agent 接入 FetchDeck，完成后检查连接。</code>
+        </div>
+        <details>
+          <summary>在 macOS 终端安装</summary>
+          <div class="command terminal">
+            <div class="bar"><span>Terminal</span><button data-copy="shell">复制命令</button></div>
+            <code id="shell">curl -fsSL https://initail.github.io/download-manager/connect.py | python3 - codex</code>
+          </div>
+          <p>需要 Git、Python 3.13 或 uv，以及对应客户端 CLI。命令会执行本项目的<a href="connect.py">安装脚本</a>。第三方 MCP 客户端使用 JSON 模式。</p>
+        </details>
+        <p id="next">重新打开对话，发送「检查下载助手连接」。看到 connected 就可以使用了。</p>
+      </div>
+    </section>
+    <section id="usage" class="row">
+      <div class="intro">
+        <div class="eyebrow">02 &nbsp;/&nbsp; WORKFLOW</div>
+        <h2>说清楚想保存什么</h2>
+        <p>用自然语言选内容、看进度或取消任务。只有你确认选择后，工具才会开始下载。</p>
+      </div>
+      <div class="examples">
+        <div><b>01</b><p>“帮我看看这个公开视频有哪些画质，先别下载。”</p><code>inspect_media</code></div>
+        <div><b>02</b><p>“选 1080p，封面也一起保存。”</p><code>start_download</code></div>
+        <div><b>03</b><p>“进度怎么样？下载好了告诉我文件在哪。”</p><code>get_status</code></div>
+      </div>
+    </section>
+    <section id="desktop" class="desktop">
+      <div class="intro">
+        <div class="eyebrow">03 &nbsp;/&nbsp; DESKTOP</div>
+        <h2>也可以直接用桌面版</h2>
+        <p>在 Mac 上粘贴链接、批量管理下载、查看历史。Apple Silicon 版可从源码构建，和 Agent 独立运行。</p>
+        <a class="source" href="https://github.com/Initail/download-manager/blob/main/使用文档/开发说明.md">查看构建步骤 ↗</a>
+      </div>
+      <img alt="FetchDeck 在 Mac 上的真实主窗口" src="assets/desktop.png" loading="lazy">
+    </section>
+    <footer>
+      <span>FetchDeck · Initail</span>
+      <span>仅保存你有权使用的内容。链接及任务信息会经过所选 Agent。</span>
+      <a href="https://github.com/Initail/download-manager/blob/main/NOTICE.md">GPL-3.0 · 项目来源 ↗</a>
+    </footer>
+  </main>
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

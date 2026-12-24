@@ -2,7 +2,7 @@
 
 一个文件就是整个页面：样式、脚本、评论数据都在里面；图片、头像、表情放在旁边的文件夹里（相对路径），
 整个文件夹拷到别的电脑、手机上也能打开，不需要联网（没下载到的图片会退回 B站原图地址）。
-外观跟软件一致：暖白 / 深灰两套配色、衬线标题、星芒标志；自带的英文字体（VDSans / VDSerif，SIL OFL 开源授权）
+外观跟软件一致：暖白 / 深灰两套配色、衬线标题、下载标记标志；自带的英文字体（VDSans / VDSerif，SIL OFL 开源授权）
 直接嵌在网页里，中文用系统字体。
 """
 import base64
@@ -46,7 +46,7 @@ def parts(title, logo_svg=''):
     return head, middle, tail
 
 
-# 软件标志「星芒落点」（由 comment_ui.spark_svg() 从界面里的图形生成；手机版没有 Qt，所以直接写在这里）
+# 软件标志「下载标记落点」（由 comment_ui.spark_svg() 从界面里的图形生成；手机版没有 Qt，所以直接写在这里）
 _FALLBACK_LOGO = (
     '<svg viewBox="0 -4 100 100" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="M45.40 41.50 L46.6'
     '0 14.90 C46.60 13.02 48.12 11.50 50.00 11.50 C51.88 11.50 53.40 13.02 53.40 14.90 L54.60 41.50 L45.40 41.50Z"/'
@@ -72,16 +72,16 @@ _TEMPLATE = r"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="generator" content="链接解析下载器">
+<meta name="generator" content="FetchDeck">
 <title>%%TITLE%%</title>
 <style>
 /* 字体：VDSans / VDSerif（SIL Open Font License 1.1） */
 %%FONTS%%
 :root{
-  --bg:#fcfcfb; --surface:#ffffff; --subtle:#f3f3f0; --thread:#f7f6f3; --chip:#f1f0ec; --selected:#efeeea;
-  --text:#131313; --text2:#383835; --text3:#7b7974; --text4:#a5a49a;
+  --bg:#ffffff; --surface:#ffffff; --subtle:#eef2f5; --thread:#f7f6f3; --chip:#f1f0ec; --selected:#dfe9ec;
+  --text:#121b26; --text2:#344252; --text3:#596979; --text4:#8495a5;
   --border:rgba(30,30,29,.10); --border2:rgba(30,30,29,.18);
-  --brand:#d97757; --accent:#c6613f; --tint:rgba(198,97,63,.10); --tint2:rgba(198,97,63,.16);
+  --brand:#00877f; --accent:#00766f; --tint:rgba(198,97,63,.10); --tint2:rgba(198,97,63,.16);
   --vip:#c0487a; --ok:#3f7a2e; --warn:#9a6a12; --tint-warn:rgba(196,140,30,.12);
   --mark:rgba(232,177,62,.38); --flash:rgba(217,119,87,.18); --shadow:0 1px 2px rgba(0,0,0,.04),0 6px 24px rgba(0,0,0,.06);
   --lv0:#b5b3aa; --lv2:#6fa784; --lv3:#5f93c4; --lv4:#d2a03f; --lv5:#e07f45; --lv6:#d24c48;
@@ -91,20 +91,20 @@ _TEMPLATE = r"""<!doctype html>
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#191919; --surface:#1f1f1f; --subtle:#242424; --thread:#1d1d1d; --chip:#2a2a2a; --selected:#404040;
-  --text:#f9f9f7; --text2:#c3c2b7; --text3:#97958d; --text4:#6d6b67;
+  --bg:#101419; --surface:#171e26; --subtle:#202a36; --thread:#1d1d1d; --chip:#212b36; --selected:#293e46;
+  --text:#f5f8fa; --text2:#c5d0da; --text3:#9bafc1; --text4:#738393;
   --border:rgba(255,255,255,.09); --border2:rgba(255,255,255,.16);
-  --tint:rgba(217,119,87,.14); --tint2:rgba(217,119,87,.22); --accent:#d9704c;
+  --tint:rgba(217,119,87,.14); --tint2:rgba(217,119,87,.22); --accent:#00928a;
   --vip:#e48aac; --ok:#8cc26a; --warn:#dcaa4f; --tint-warn:rgba(220,170,79,.12);
   --mark:rgba(232,177,62,.30); --flash:rgba(217,119,87,.22); --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 28px rgba(0,0,0,.35);
   --lv0:#77756f; --lv2:#7fb892; --lv3:#78a9d6; --lv4:#dcb35f; --lv5:#e8935f; --lv6:#e46a65;
   color-scheme:dark;
 }}
 :root[data-theme="dark"]{
-  --bg:#191919; --surface:#1f1f1f; --subtle:#242424; --thread:#1d1d1d; --chip:#2a2a2a; --selected:#404040;
-  --text:#f9f9f7; --text2:#c3c2b7; --text3:#97958d; --text4:#6d6b67;
+  --bg:#101419; --surface:#171e26; --subtle:#202a36; --thread:#1d1d1d; --chip:#212b36; --selected:#293e46;
+  --text:#f5f8fa; --text2:#c5d0da; --text3:#9bafc1; --text4:#738393;
   --border:rgba(255,255,255,.09); --border2:rgba(255,255,255,.16);
-  --tint:rgba(217,119,87,.14); --tint2:rgba(217,119,87,.22); --accent:#d9704c;
+  --tint:rgba(217,119,87,.14); --tint2:rgba(217,119,87,.22); --accent:#00928a;
   --vip:#e48aac; --ok:#8cc26a; --warn:#dcaa4f; --tint-warn:rgba(220,170,79,.12);
   --mark:rgba(232,177,62,.30); --flash:rgba(217,119,87,.22); --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 28px rgba(0,0,0,.35);
   --lv0:#77756f; --lv2:#7fb892; --lv3:#78a9d6; --lv4:#dcb35f; --lv5:#e8935f; --lv6:#e46a65;
@@ -783,7 +783,7 @@ addEventListener('keydown', function (e) {
 function drawTop() {
   var m = D.meta, o = D.options;
   var top = document.getElementById('top');
-  top.append(h('div', {class: 'brandline'}, h('span', {class: 'logo'}), h('b', null, '评论存档'), '· 链接解析下载器',
+  top.append(h('div', {class: 'brandline'}, h('span', {class: 'logo'}), h('b', null, '评论存档'), '· FetchDeck',
     h('button', {class: 'iconb', id: 'theme'})));
   top.querySelector('.logo').innerHTML = LOGO;
   var info = h('div', null, h('h1', null, m.title),
@@ -972,7 +972,7 @@ function barH() {
 }
 addEventListener('resize', barH);
 
-document.getElementById('foot').append(h('span', {class: 'logo'}), '这份评论存档由「链接解析下载器」生成，数据来自' + SP + PF + SP + '公开的评论区。',
+document.getElementById('foot').append(h('span', {class: 'logo'}), '这份评论存档由「FetchDeck」生成，数据来自' + SP + PF + SP + '公开的评论区。',
   h('br'), '评论的内容和图片属于各自的作者，请只用于个人存档、阅读和研究。' +
   (/"gif":\s*true/.test(document.getElementById('data').textContent) ? '动图没有保存，点开会在浏览器里打开原图。' : ''));
 document.querySelector('#foot .logo').innerHTML = LOGO;

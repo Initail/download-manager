@@ -101,7 +101,7 @@ internal fun DownloadOptionRows(vm: MainViewModel) {
     }
 }
 
-/** 设置 → 下载 → 保存位置：默认「下载/链接解析下载器」/「影片/链接解析下载器」/ 自己选的文件夹（可以是隐藏文件夹） */
+/** 设置 → 下载 → 保存位置：默认「下载/FetchDeck」/「影片/FetchDeck」/ 自己选的文件夹（可以是隐藏文件夹） */
 @Composable
 private fun SaveLocationRows(vm: MainViewModel) {
     LaunchedEffect(Unit) { vm.refreshSaveLocation() }
@@ -228,7 +228,7 @@ internal fun BackgroundRows(vm: MainViewModel) {
     }
 }
 
-// ================================================================ 设置页（Claude 手机版设置的样子）
+// ================================================================ 设置页
 
 @Composable
 internal fun SettingsScreen(vm: MainViewModel, chooseAvatar: () -> Unit, back: () -> Unit) {
@@ -251,8 +251,8 @@ internal fun SettingsScreen(vm: MainViewModel, chooseAvatar: () -> Unit, back: (
         Triple("cloud", "谷歌云盘", LineIcons.CloudUp) to "把下载的文件备份到谷歌云盘",
         Triple("background", "后台与网站登录", LineIcons.Globe) to "锁屏后继续下载、用移动数据时、导入网站登录信息",
         Triple("core", "解析内核", LineIcons.Refresh) to "网站改版解析不了时，在这里更新",
-        Triple("help", "新手帮助", LineIcons.Help) to "每个功能怎么用、常见问题、QQ 交流群",
-        Triple("about", "关于", LineIcons.Info) to "版本、检查更新、QQ 群、GitHub",
+        Triple("help", "新手帮助", LineIcons.Help) to "每个功能怎么用、常见问题、项目主页",
+        Triple("about", "关于", LineIcons.Info) to "版本、检查更新、GitHub",
     )
     val title = sections.firstOrNull { it.first.first == section }?.first?.second ?: "设置"
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
@@ -300,8 +300,7 @@ internal fun SettingsScreen(vm: MainViewModel, chooseAvatar: () -> Unit, back: (
                 }
             }
             // 这句是声明（不是官方作品），不属于功能说明，一直显示
-            Text("这个软件的代码几乎全部由 Claude 编写。图标「星芒落点」和界面风格是向 Claude 应用致敬的原创设计，" +
-                "不是 Anthropic 的官方作品，本项目与 Anthropic 没有任何官方关系。",
+            Text("FetchDeck 由 Initail 维护。项目源码与开源许可可在项目主页查看。",
                 fontSize = 12.sp, color = P.text3, lineHeight = 18.sp, modifier = Modifier.padding(horizontal = 6.dp))
             }
             if (section == "personal") {
@@ -335,7 +334,7 @@ internal fun SettingsScreen(vm: MainViewModel, chooseAvatar: () -> Unit, back: (
                 }
                 SettingsRow(null, "深色时用纯黑背景", if (vm.darkOled)
                         "开：深色模式下背景是纯黑，OLED 屏更省电。已调柔文字、减少滚动拖影，但长时间看仍比深灰更容易累"
-                    else "关：深色模式用和 Claude 官方一样的深灰色，长时间看更舒服", subtitleIsTip = true) {
+                    else "关：深色模式用石墨灰背景，长时间看更舒服", subtitleIsTip = true) {
                     Switch(vm.darkOled, { vm.changeOled(it) })
                 }
                 SettingsRow(null, "显示功能说明", "关掉后，每个选项下面解释它是做什么的小字不再显示，界面更干净；" +
@@ -363,7 +362,7 @@ internal fun SettingsScreen(vm: MainViewModel, chooseAvatar: () -> Unit, back: (
             if (section == "help") HelpContent(vm)
             if (section == "about") SettingsGroup {
                 val rel = vm.appRelease
-                SettingsRow(LineIcons.Info, "版本", "链接解析下载器 ${vm.appVersion}" +
+                SettingsRow(LineIcons.Info, "版本", "FetchDeck ${vm.appVersion}" +
                         (if (vm.appCheckStatus.isNotEmpty()) " · ${vm.appCheckStatus}" else "") +
                         (if (rel == null) "\n点击检查新版本" else "\n点击查看新版本"),
                     subtitleColor = if (rel != null) P.accent else null,
@@ -374,9 +373,9 @@ internal fun SettingsScreen(vm: MainViewModel, chooseAvatar: () -> Unit, back: (
                 SettingsRow(null, "打开 App 时检查新版本", "有新版本时在首页顶部提示，也可以选择跳过这个版本", subtitleIsTip = true) {
                     Switch(vm.checkAppUpdate, { vm.changeCheckAppUpdate(it) })
                 }
-                SettingsRow(LineIcons.Chat, "QQ 交流群 $QQ_GROUP", "和其他用户、作者一起交流；遇到问题也可以在群里问",
-                    onClick = { copyQq(ctx, vm) }) {
-                    Text("复制群号", color = P.accent, fontSize = 14.sp)
+                SettingsRow(LineIcons.Chat, "项目反馈", "查看项目说明、版本和反馈入口",
+                    onClick = { copyProject(ctx, vm) }) {
+                    Text("复制项目地址", color = P.accent, fontSize = 14.sp)
                 }
                 SettingsRow(LineIcons.Github, "GitHub 项目主页", "更新说明、电脑版下载和源代码", subtitleIsTip = true,
                     onClick = { openWeb(ctx, GITHUB_URL) }) {
@@ -397,9 +396,9 @@ internal fun SettingsScreen(vm: MainViewModel, chooseAvatar: () -> Unit, back: (
             text = {
                 FitAboveKeyboard()
                 Column(Modifier.verticalScroll(rememberScrollState())) {
-                    Text("显示在首页的问候语里，比如「晚上好，Moyer」。留空就只打招呼。", fontSize = 13.sp, color = P.text3)
+                    Text("显示在首页的问候语里，比如「晚上好，小林」。留空就只打招呼。", fontSize = 13.sp, color = P.text3)
                     Spacer(Modifier.height(12.dp))
-                    OutlinedTextField(name, { name = it.take(20) }, singleLine = true, placeholder = { Text("例如：Moyer") },
+                    OutlinedTextField(name, { name = it.take(20) }, singleLine = true, placeholder = { Text("例如：小林") },
                         shape = RoundedCornerShape(12.dp))
                 }
             },

@@ -4,7 +4,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 
 /**
- * 首页问候语（像 Claude 应用那样）：按系统时间、星期几、节日随机挑一句。
+ * 首页问候语：按系统时间、星期几、节日随机挑一句。
  * 和电脑版 app/greetings.py 是同一套规则，改的时候两边一起改。{n} 是称呼，没设置称呼时去掉。
  */
 object Greetings {

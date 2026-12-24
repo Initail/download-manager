@@ -2,6 +2,7 @@
 import asyncio
 import os
 import sqlite3
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -20,7 +21,7 @@ class Harness(unittest.IsolatedAsyncioTestCase):
     def setUpClass(cls):
         tmp = tempfile.TemporaryDirectory(prefix='ld 验收 ')
         cls.addClassCleanup(tmp.cleanup)
-        cls.base = Path(tmp.name)
+        cls.base = Path(tmp.name).resolve()
         cls.site = cls.enterClassContext(sample_site(cls.base / 'samples'))
 
     def setUp(self):
@@ -113,7 +114,7 @@ class Integration(Harness):
             self.assertIs(doc['uses_saved_login'], False)
             with self.desktop():
                 doc = await self.call(client, 'get_status', job_id='connection')
-                self.assertIs(doc['app_open'], True)
+                self.assertIs(doc['app_open'], sys.platform != 'darwin')
             for tool, args in [('cancel_download', {}), ('retry_download', dict(attempt=1, confirmed=True))]:
                 result = await self.call(client, tool, job_id='connection', **args)
                 self.assertEqual(result['code'], 'arguments')

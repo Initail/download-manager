@@ -17,7 +17,7 @@ import os, sys
 from pathlib import Path
 root = Path.cwd()
 sys.path.insert(0, sys.argv[1])
-appdata = root / 'roaming' / 'VideoDownloader'
+appdata = root / 'roaming' / 'FetchDeck'
 assert Path(os.environ['APPDATA']) == appdata.parent
 appdata.mkdir(exist_ok=True)
 if not sys.argv[3:]:
@@ -49,7 +49,7 @@ class DesktopLogin(TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             env = isolated_env(root)
-            appdata = root / 'roaming' / 'VideoDownloader'
+            appdata = root / 'roaming' / 'FetchDeck'
             runtime = Runtime(root / 'state', root / 'out', (), desktop=appdata)
             def run(*args):
                 result = subprocess.run([sys.executable, '-I', '-B', '-X', 'utf8', *args],

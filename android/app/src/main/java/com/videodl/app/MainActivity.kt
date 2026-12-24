@@ -28,7 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 
-const val GITHUB_URL = "https://github.com/MoyerZhang-Claude/link-downloader"
+const val GITHUB_URL = "https://github.com/Initail/download-manager"
 
 class MainActivity : ComponentActivity() {
     private val vm: MainViewModel by viewModels()
@@ -72,7 +72,7 @@ class MainActivity : ComponentActivity() {
         handleShare(intent)
     }
 
-    /** 在抖音 / B站、网盘等 App 里「分享 → 链接解析下载器」：直接开始解析。
+    /** 在抖音 / B站、网盘等 App 里「分享 → FetchDeck」：直接开始解析。
      *  点网页里的磁力链接、在文件管理里点种子文件（选本应用打开）：交给 BT 下载。 */
     private fun handleShare(intent: Intent?) {
         if (intent?.action == AppUpdate.ACTION_INSTALL) {           // 点了通知「新版本已经下好」。从最近任务里重新打开的不算
@@ -184,7 +184,7 @@ fun App(vm: MainViewModel, activity: ComponentActivity) {
             scrimColor = Color.Transparent,         // 侧边栏占满整个屏幕，不需要遮罩
             drawerContent = {
                 ScaledText(vm.sideFontScale / 100f) { Drawer(vm, page, onNavigate = ::go, onNew = {
-                    vm.newSession()          // 像 Claude 的「新建」：回到首页
+                    vm.newSession()          // 像 桌面端 的「新建」：回到首页
                     go("home")
                     runCatching { focus.requestFocus() }
                 }, onSection = openSection, goHome = goHome) }

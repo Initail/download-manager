@@ -3,6 +3,33 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+
+def mac_test_profile(parent):
+    """在全新的临时目录运行整包测试。只有创建凭据的应用自己能可靠地移除它。"""
+    import atexit
+    import json
+    import tempfile
+    from pathlib import Path
+    root = Path(tempfile.mkdtemp(prefix='vd-smoke-', dir=parent))
+    os.environ['APPDATA'] = str(root)
+    data = root / 'FetchDeck'
+    data.mkdir()
+    settings = dict(tour_shown=True, auto_parse_clipboard=False, check_core_update=False,
+                    check_app_update=False, download_dir=str(root), close_to_tray=False)
+    (data / 'config.json').write_text(json.dumps(settings), encoding='utf-8')
+    from app import mac_store
+
+    def cleanup():
+        for account in tuple(mac_store._keys):
+            mac_store.Keyring().delete_password(mac_store.SERVICE, account)
+        (root / 'clean').touch()
+    atexit.register(cleanup)
+
+
+if __name__ == '__main__' and sys.platform == 'darwin' and len(sys.argv) == 3 and sys.argv[1] == '--mac-smoke':
+    mac_test_profile(sys.argv[2])
+    del sys.argv[1:]
+
 # pythonw / 打包后的窗口程序没有控制台，避免第三方库写入时报错
 if sys.stdout is None or sys.stderr is None:
     from app.stdio import null_output

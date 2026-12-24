@@ -54,10 +54,10 @@ def init(files_dir, cache_dir, crypto=None):
     global _ready, _core, _history
     if _ready:
         return
-    os.environ['APPDATA'] = files_dir          # bilibili.py 把登录信息存在 %APPDATA%\\VideoDownloader
+    os.environ['APPDATA'] = files_dir          # bilibili.py 把登录信息存在 %APPDATA%\\FetchDeck
     os.environ.setdefault('HOME', files_dir)
     os.environ['TMPDIR'] = cache_dir
-    # 在线更新过的解析内核（files/VideoDownloader/core_update）：必须在第一次导入 yt_dlp 之前装上
+    # 在线更新过的解析内核（files/FetchDeck/core_update）：必须在第一次导入 yt_dlp 之前装上
     global _core_override
     try:
         from app import core_update

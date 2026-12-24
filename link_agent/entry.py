@@ -78,7 +78,7 @@ def inspect_remote(store, text):
             raise Problem('parser', '解析进程没有返回可用的选项。')
         return doc
     except (ValueError, OSError):
-        raise Problem('parser', '无法启动解析器，请重新安装「链接解析下载器」后再试。') from None
+        raise Problem('parser', '无法启动解析器，请重新安装「FetchDeck」后再试。') from None
 
 
 def dispatch(runtime, args):

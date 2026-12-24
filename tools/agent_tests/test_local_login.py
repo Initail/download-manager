@@ -28,7 +28,7 @@ class LocalLogin(TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
-        self.desktop = self.root / 'roaming' / 'VideoDownloader'
+        self.desktop = self.root / 'roaming' / 'FetchDeck'
         self.rt = Runtime(self.root / 'state', self.root / 'out', (), desktop=self.desktop)
 
     def test_reject_accidental_secrets_before_network_or_model_reply(self):

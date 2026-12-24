@@ -88,7 +88,7 @@ private fun openUrl(ctx: Context, url: String) = runCatching {
     ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 }
 
-/** 卡片左边的「封面」：浅灰圆角底 + 圆形的频道头像（没有时是 Telegram 的 logo，收藏夹是书签）；打开时星芒在转 */
+/** 卡片左边的「封面」：浅灰圆角底 + 圆形的频道头像（没有时是 Telegram 的 logo，收藏夹是书签）；打开时下载标记在转 */
 @Composable
 private fun TgTile(s: TgShare, w: Dp, h: Dp) {
     Box(Modifier.size(width = w, height = h).clip(RoundedCornerShape(10.dp)).background(P.subtle)

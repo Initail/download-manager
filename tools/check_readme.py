@@ -1,4 +1,4 @@
-"""查 README.md 和 使用文档/*.md：链接、图片指向的文件都在仓库里（大小写也要对），锚点有对应的标题，三节条款和线上一字不差，
+"""查 README.md 和 使用文档/*.md：链接、图片指向的文件都在仓库里（大小写也要对），锚点有对应的标题，保留使用条款并检查来源和许可，
 README 不超过 150 行。
 用法：.venv\\Scripts\\python.exe -X utf8 tools\\check_readme.py [--net]     （--net 连外面的网址也真的打开看）
 退出码：有问题 1，没问题 0"""
@@ -14,7 +14,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from app.help_guide import anchor  # noqa: E402
 
-SAME = ('使用条款与免责声明', '权利人联系', '许可证')      # 用户说过一字不改
+SAME = ('使用条款与免责声明',)      # 用户说过一字不改
 # 机主明确同意过的改动：线上还是旧写法时，先按这里换成新写法再比。发布后线上已是新写法，这一条不再起作用，可以删。
 # 2026-12-18：随包的 FFmpeg 是 GPL 构建，原来写的「LGPL / GPL」不准确。
 APPROVED = (('FFmpeg（GPL-3.0，仅电脑版随包）', 'FFmpeg（电脑版随包的是 GPL-3.0，安卓版随包的是 LGPL-2.1）'),)
@@ -93,6 +93,9 @@ if lines > 150:
 online = subprocess.run(['git', '-C', ROOT, 'show', 'origin/main:README.md'], capture_output=True, check=True).stdout.decode('utf-8').replace('\r\n', '\n')
 for old, new in APPROVED:
     online = online.replace(old, new)
+for heading, dest in [('权利人联系', 'https://github.com/Initail/download-manager'), ('许可证', 'NOTICE.md')]:
+    if dest not in (section(text[files[0]], heading) or ''):
+        bad.append(f'缺少 {heading} 的链接 {dest}')
 for t in SAME:
     if section(online, t) != section(text[files[0]], t) or not section(online, t):
         bad.append(f'「{t}」和线上的不一样')

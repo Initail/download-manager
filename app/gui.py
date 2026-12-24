@@ -48,7 +48,7 @@ from .ui import (
     sync_layout,
 )
 from .widgets import CoverDialog, CoverView, ElidedLabel, ShrinkLabel, ThumbLoader, cover_url, save_cover_bytes
-from . import ui_kit
+from . import desktop_files, ui_kit
 from .fmt import fmt_duration, fmt_speed, fmt_ago
 from .ui_kit import (
     COLUMN, reveal_in_explorer, app_icon_path, set_btn_icon, _refresh_btn_icons, button, label,
@@ -68,7 +68,7 @@ from .results_page import ResultsPage, PRESETS, AUDIO_PRESETS, PRESET_BY_KEY
 _themed_buttons = ui_kit._themed_buttons
 log = logging.getLogger('app')
 
-GITHUB_URL = 'https://github.com/MoyerZhang-Claude/link-downloader'
+GITHUB_URL = 'https://github.com/Initail/download-manager'
 RETRY_PATH = os.path.join(DATA, 'retry_urls.json')     # 更新内核后重启：要自动重新解析的链接
 
 greeting = greetings.greeting       # 首页问候语：按时间、星期、节日随机（见 greetings.py）
@@ -260,7 +260,7 @@ class MainWindow(CloudMixin, PanMixin, TgMixin, SniffMixin, UpdateMixin, BiliMix
         self._greet_checked = 0.0
         self._awake_at = 0.0            # 上次告诉系统「还在下载，先别睡眠」的时间
         self.taskbar = taskbar.Taskbar(self)
-        self.ai = ai_assistant.Assistant()
+        self.ai = None if sys.platform == 'darwin' else ai_assistant.Assistant()
         self._failed_seen = set()       # 失败了、用户也看过了的任务：任务栏图标不再为它们变红
         self.page = 'parse'
         self.fresh = False               # 点了「解析新链接」：显示首页，之前的结果暂时收起
@@ -379,7 +379,7 @@ class MainWindow(CloudMixin, PanMixin, TgMixin, SniffMixin, UpdateMixin, BiliMix
         right.setContentsMargins(0, 0, 0, 0)
         right.setSpacing(0)
         # 页面从窗口最顶上开始：最上面 TITLE_H 高的一行是标题栏（可以拖动窗口），右上角是最小化 / 最大化 / 关闭（titlebar.py）。
-        # 解析结果页的「解析结果 · 全部下载」放在这一行、让开窗口按钮（像 Claude 的对话标题栏）；其他页的大标题在这一行下面
+        # 解析结果页的「解析结果 · 全部下载」放在这一行、让开窗口按钮；其他页的大标题在这一行下面
         self.stack = QStackedWidget()
         right.addWidget(self.stack, 1)
         root.addLayout(right, 1)
@@ -571,7 +571,7 @@ class MainWindow(CloudMixin, PanMixin, TgMixin, SniffMixin, UpdateMixin, BiliMix
                                         self.notify('日志已复制', 'ok')), icon='copy'),
             button('清空', self.log_view.clear, icon='trash')],
             ui.mark_tip(label('解析、下载的详细过程和报错。反馈问题时可以把这里的内容发过去'
-                              f'（QQ 交流群 {help_guide.QQ_GROUP}，或 GitHub）。登录信息已经打码。', 'meta')))
+                              '（请先检查隐私信息）。登录信息已经打码。', 'meta')))
         v.addWidget(centered(head, COLUMN, (32, 0, 32, 0)))
         card = Card(radius=14)
         cl = QVBoxLayout(card)
@@ -835,7 +835,7 @@ class MainWindow(CloudMixin, PanMixin, TgMixin, SniffMixin, UpdateMixin, BiliMix
 
     def open_file(self, path):
         if path and os.path.exists(path):
-            os.startfile(path)
+            desktop_files.open_item(path)
         else:
             self.notify('文件不存在（可能已被移动或删除）', 'error')
 
@@ -1092,7 +1092,7 @@ class MainWindow(CloudMixin, PanMixin, TgMixin, SniffMixin, UpdateMixin, BiliMix
         if task.status in (core.DONE, core.EXISTS):
             m.addAction(ic('play_circle'), '打开文件', lambda: self._open_file(task))
             if task.burned_path and os.path.exists(task.burned_path) and task.filepath and task.filepath != task.burned_path:
-                m.addAction(ic('film'), '打开原视频（不带弹幕）', lambda: os.startfile(task.filepath))
+                m.addAction(ic('film'), '打开原视频（不带弹幕）', lambda: desktop_files.open_item(task.filepath))
         m.addAction(ic('folder'), '打开所在文件夹',
                     lambda: self.reveal(task.filepath or task._expected_name or task.out_dir))
         if task.status == core.FAILED and task.files.has_temp():
@@ -1132,7 +1132,7 @@ class MainWindow(CloudMixin, PanMixin, TgMixin, SniffMixin, UpdateMixin, BiliMix
         """打开保存位置，还没有的先建好"""
         try:
             os.makedirs(folder, exist_ok=True)
-            os.startfile(folder)
+            desktop_files.open_item(folder)
         except OSError:
             self.notify(core.PLACE_AWAY, 'error')
 
@@ -1427,7 +1427,7 @@ class MainWindow(CloudMixin, PanMixin, TgMixin, SniffMixin, UpdateMixin, BiliMix
         self._really_quit = False
         active = [t for t in self.manager.tasks if t.status in (core.RUNNING, core.MERGING, core.QUEUED)]
         pc = self._pan_counts()
-        n_own, n_ai, talks = len(active) + pc['running'] + pc['queued'], self.ai.pending(), self._talks()
+        n_own, n_ai, talks = len(active) + pc['running'] + pc['queued'], self.ai.pending() if self.ai else 0, self._talks()
         if (n_own or n_ai or talks) and not self._force_quit:
             what = '重启' if self._restart_pending else '退出'
             notes = (['已下载的部分会保留：视频下次下载同一清晰度时自动续传，网盘文件下次打开软件自动继续。' + self._live_note(active)] * bool(n_own)
@@ -1445,7 +1445,7 @@ class MainWindow(CloudMixin, PanMixin, TgMixin, SniffMixin, UpdateMixin, BiliMix
         event.accept()
         self._shutdown()
 
-    def _shutdown(self):
+    def _shutdown(self, *, system_quit=False):
         """已经确认退出或系统正在注销。只执行一次，收尾共用一个截止时间。"""
         if getattr(self, '_shutting_down', False):
             return
@@ -1471,7 +1471,9 @@ class MainWindow(CloudMixin, PanMixin, TgMixin, SniffMixin, UpdateMixin, BiliMix
                 log.exception('退出时收尾失败：%s', fn)
 
         # 让引擎尽早开始写任务。下面的后台操作都不读写界面控件。
-        jobs = [self.pan.stop, self.ai.stop]
+        jobs = [self.pan.stop]
+        if self.ai:
+            jobs.append(self.ai.stop)
         for d in self._talks():         # 停下，等它把抓到的存好
             d.cancel.set()
             jobs.append(d.job.join)
@@ -1490,7 +1492,9 @@ class MainWindow(CloudMixin, PanMixin, TgMixin, SniffMixin, UpdateMixin, BiliMix
         if self._restart_pending:
             self._restart_pending = False
             self._spawn_self()
-        QApplication.instance().quit()
+        # Cocoa 正在处理系统退出请求时再次 quit 会重入 Qt 的事件分发。
+        if not system_quit:
+            QApplication.instance().quit()
 
 
 def _arm_exit_timeout():
@@ -1523,14 +1527,14 @@ def setup_app(argv):
     zh = QTranslator(app)           # 输入框右键菜单（撤销、复制、粘贴…）这些 Qt 自带的文字，不装翻译就是英文
     if zh.load('qtbase_zh_CN', QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath)):
         app.installTranslator(zh)
-    # Fusion 外面再包一层：日志、列表、下拉框这些原生滚动条也画成 Claude 款（和自绘滚动区的一样）
+    # Fusion 外面再包一层：日志、列表、下拉框这些原生滚动条也画成 桌面 款（和自绘滚动区的一样）
     app._fluent_style = ui.FluentStyle('Fusion')
     app.setStyle(app._fluent_style)
     _fs = Settings.load()
     theme.set_font_prefs(_fs.font_scale, _fs.side_font_scale, _fs.font_latin, _fs.font_cjk, _fs.font_serif)
     theme.load_fonts()
     f = QFont()
-    f.setFamilies(theme.ui_families())      # 英文 VDSans，中文微软雅黑（和 Claude 一样）；设置 → 字体 里可以换
+    f.setFamilies(theme.ui_families())      # 英文 VDSans，中文微软雅黑；设置 → 字体 里可以换
     f.setPixelSize(theme.fs(13))
     f.setHintingPreference(QFont.PreferNoHinting)
     app.setFont(f)
@@ -1550,9 +1554,9 @@ def setup_app(argv):
 
 # 任务栏分组、系统通知都认这个 ID；沿用旧名字（改了的话已经固定到任务栏的图标就认不出了）。
 # 通知最上面那行的软件名和小图标，Windows 是去开始菜单里找带这个 ID 的快捷方式（安装包建的快捷方式带上了，
-# 见 installer.iss）；找不到就直接显示 ID 原文「VideoDownloader.App」（绿色版、源码运行）。
+# 见 installer.iss）；找不到就直接显示 ID 原文「FetchDeck.App」（绿色版、源码运行）。
 # 注册表 HKCU\Software\Classes\AppUserModelId\<ID> 里登记名字对托盘通知不起作用（实测过）
-APP_ID = 'VideoDownloader.App'
+APP_ID = 'FetchDeck.App'
 
 
 def _drop_old():
@@ -1597,19 +1601,27 @@ def run(instance=None):
     proc_job.free_children()                # 打开的播放器等不用我们的 DLL
     win = MainWindow(instance)
     win._guard_exit = True
-    app.commitDataRequest.connect(lambda _session: win._shutdown())
-    app.aboutToQuit.connect(win._shutdown)
+    app.commitDataRequest.connect(lambda _session: win._shutdown(system_quit=sys.platform == 'darwin'))
+    app.aboutToQuit.connect(lambda: win._shutdown(system_quit=True))
+    if sys.platform == 'darwin':
+        def activate(state):
+            if state == Qt.ApplicationActive and win.isHidden() and not getattr(win, '_shutting_down', False):
+                win._show_from_tray()
+        app.applicationStateChanged.connect(activate)
     win.show()
     if instance is not None:
         def poll():
             if instance.activation_requested():
                 win._show_from_tray()
-            win._ai_tick(instance.ai_requested())
+            if win.ai:
+                win._ai_tick(instance.ai_requested())
         activation_timer = QTimer(win)
         activation_timer.timeout.connect(poll)
         activation_timer.start(150)
-        QTimer.singleShot(3000, lambda: win._bg(win.ai.refresh, what='看 AI 助手的状态'))
-    QTimer.singleShot(30_000, lambda: threading.Thread(target=_drop_old, daemon=True).start())
+        if win.ai:
+            QTimer.singleShot(3000, lambda: win._bg(win.ai.refresh, what='看 AI 助手的状态'))
+    if sys.platform == 'win32':
+        QTimer.singleShot(30_000, lambda: threading.Thread(target=_drop_old, daemon=True).start())
     sys.exit(app.exec())
 
 

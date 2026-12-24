@@ -1,4 +1,4 @@
-"""AI 助手的入口，打包成 LinkDownloaderMCP.exe，由 Codex、Claude Code 等 AI 工具启动。没有窗口，不碰软件正在用的数据。"""
+"""AI 助手的入口，打包成 FetchDeckMCP.exe，由 Codex、Claude Code 等 AI 工具启动。没有窗口，不碰软件正在用的数据。"""
 import sys
 from pathlib import Path
 

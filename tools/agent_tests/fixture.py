@@ -15,6 +15,7 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 BIN = ROOT / 'ffmpeg'
+SUFFIX = '.exe' if os.name == 'nt' else ''
 NO_WINDOW = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
 
 
@@ -31,7 +32,7 @@ def isolated_env(root):
     # Windows 按 USERPROFILE 查询标准目录。缺少它们时 Chromium 无法区分临时与默认资料目录。
     for child in ('Local', 'Roaming'):
         (root/'user/AppData'/child).mkdir(parents=True, exist_ok=True)
-    env.update(PATH=os.path.join(os.environ['SystemRoot'], 'System32'), PYTHONUTF8='1',
+    env.update(PATH=os.path.join(os.environ['SystemRoot'], 'System32') if os.name == 'nt' else '/usr/bin:/bin', PYTHONUTF8='1',
                PYTHONDONTWRITEBYTECODE='1', GIT_CONFIG_NOSYSTEM='1', GIT_CONFIG_GLOBAL=os.devnull,
                DISABLE_AUTOUPDATER='1', CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC='1',
                DISABLE_TELEMETRY='1', NO_COLOR='1')
@@ -43,7 +44,7 @@ def reported_path(root, receipt):
     name = Path(receipt['path'])
     assert name.parts[0] == '%USERPROFILE%' and '..' not in name.parts
     path = root / 'user' / name.relative_to('%USERPROFILE%')
-    assert root/'user/Downloads/链接解析下载器/AI 下载' in path.resolve(strict=True).parents
+    assert root/'user/Downloads/FetchDeck/AI 下载' in path.resolve(strict=True).parents
     assert receipt['availability'] == 'available' and path.stat().st_size == receipt['bytes']
     return path
 
@@ -62,7 +63,7 @@ def sandbox_runtime(base, port):
     from link_agent.runtime import Runtime
     command = (sys.executable, '-I', '-B', str(Path(__file__).with_name('host.py')), str(port), str(base))
     return Runtime(base / 'db', base / 'files', command, sample_origin=f'http://127.0.0.1:{port}',
-                   desktop=base / 'app' / 'VideoDownloader', chat=base / 'chat')
+                   desktop=base / 'app' / 'FetchDeck', chat=base / 'chat')
 
 
 @contextlib.contextmanager
@@ -91,13 +92,13 @@ def open_app(runtime, *, helps=True):
 
 
 def ffmpeg(folder, *args):
-    subprocess.run([BIN / 'ffmpeg.exe', '-nostdin', '-hide_banner', '-loglevel', 'error',
+    subprocess.run([BIN / ('ffmpeg' + SUFFIX), '-nostdin', '-hide_banner', '-loglevel', 'error',
                     '-threads', '2', *args], cwd=folder, check=True, stdin=subprocess.DEVNULL,
                    timeout=45, creationflags=NO_WINDOW)
 
 
 def streams(path):
-    data = subprocess.check_output([BIN / 'ffprobe.exe', '-v', 'error', '-show_entries',
+    data = subprocess.check_output([BIN / ('ffprobe' + SUFFIX), '-v', 'error', '-show_entries',
                                     'stream=codec_type,codec_name,width,height:format=duration',
                                     '-of', 'json', path], timeout=15, creationflags=NO_WINDOW)
     return json.loads(data)

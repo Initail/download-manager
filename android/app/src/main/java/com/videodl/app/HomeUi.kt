@@ -51,7 +51,7 @@ private fun clipboardText(ctx: Context): String {
     return cm.primaryClip?.getItemAt(0)?.coerceToText(ctx)?.toString().orEmpty()
 }
 
-// ================================================================ 侧边栏（像 Claude 手机版：打开时占满整个屏幕）
+// ================================================================ 侧边栏
 
 @Composable
 internal fun Drawer(vm: MainViewModel, page: String, onNavigate: (String) -> Unit, onNew: () -> Unit,
@@ -61,7 +61,7 @@ internal fun Drawer(vm: MainViewModel, page: String, onNavigate: (String) -> Uni
             Row(Modifier.fillMaxWidth().height(72.dp).padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Spark(26.dp)
                 Spacer(Modifier.width(10.dp))
-                Text("链接解析下载器", fontFamily = Serif, fontSize = 26.sp, color = P.text, maxLines = 1, modifier = Modifier.weight(1f))
+                Text("FetchDeck", fontFamily = Serif, fontSize = 26.sp, color = P.text, maxLines = 1, modifier = Modifier.weight(1f))
                 RoundIcon(LineIcons.Search, { onNavigate("search") }, size = 46.dp, iconSize = 24.dp, tint = P.text)
             }
             LazyColumn(Modifier.weight(1f)) {
@@ -224,7 +224,7 @@ internal fun HomeScreen(vm: MainViewModel, focus: FocusRequester, openDrawer: ()
 private fun EmptyHome(vm: MainViewModel) {
     Column(Modifier.fillMaxSize().padding(horizontal = 28.dp), verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally) {
-        Spark(46.dp, busy = !vm.ready)       // 首次启动准备解析引擎时，星芒在「思考」
+        Spark(46.dp, busy = !vm.ready)       // 首次启动准备解析引擎时，下载标记在「思考」
         Spacer(Modifier.height(18.dp))
         Text(vm.greeting, fontFamily = Serif, fontSize = 30.sp, lineHeight = 40.sp, color = P.text, textAlign = TextAlign.Center)
         val n = vm.items.size + vm.pan.shares.size + vm.tg.shares.size
@@ -289,7 +289,7 @@ private fun ResultList(vm: MainViewModel) {
     }
 }
 
-/** Claude 式输入框：圆角大框，左下「+」和选项胶囊，右下操作按钮（空着时一键粘贴解析，有字时变成橙色发送箭头）。 */
+/** 简洁输入框：圆角大框，左下「+」和选项胶囊，右下操作按钮（空着时一键粘贴解析，有字时变成橙色发送箭头）。 */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 private fun Composer(vm: MainViewModel, focus: FocusRequester) {

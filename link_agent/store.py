@@ -4,9 +4,10 @@ import hashlib
 import json
 import secrets
 import sqlite3
+import sys
 import time
 
-from app.secure_store import dpapi
+from app import secure_store
 
 from .catalog import public, select
 from .desktop import app_open, downloads
@@ -21,7 +22,7 @@ ACTIVE = ('queued', 'running', 'processing', 'publishing', 'canceling')
 INTERRUPTED = '执行进程已中断。请检查任务状态，确认后可按原选择重试。'
 EXPIRED = '选择已过期或不属于这个本地助手。请重新解析，再核对作品和档位。'
 # 客户端退出时通常会一起结束它启动的进程。软件接手的下载不受影响。
-BY_CLIENT = '「链接解析下载器」没有打开，下载由当前 AI 工具启动的进程完成，退出 AI 工具时可能中断。'
+BY_CLIENT = '「FetchDeck」没有打开，下载由当前 AI 工具启动的进程完成，退出 AI 工具时可能中断。'
 # 轮询不把几兆字节的分片计划读进 Python，重试只需判断计划是否仍保留。
 SUMMARY_FIELDS = ('id,created,status,updated,attempt,phase,bytes,total,progress,code,message,expires,'
                   'plan IS NOT NULL AS retry_plan')
@@ -40,14 +41,21 @@ CREATE TABLE IF NOT EXISTS runner(id INTEGER PRIMARY KEY CHECK(id=1), by_app INT
 
 
 def seal(data):
-    return dpapi(json.dumps(data, ensure_ascii=False, separators=(',', ':'), allow_nan=False).encode(), True)
+    raw = json.dumps(data, ensure_ascii=False, separators=(',', ':'), allow_nan=False).encode()
+    if sys.platform == 'darwin':
+        return secure_store.protect(raw)
+    return secure_store.dpapi(raw, True)
 
 
 def unseal(data):
     try:
-        return json.loads(dpapi(data, False))
+        if sys.platform == 'darwin':
+            if not data.startswith(secure_store.MAGIC):
+                raise ValueError
+            return json.loads(secure_store.unprotect(data))
+        return json.loads(secure_store.dpapi(data, False))
     except (ValueError, OSError, TypeError):
-        raise Problem('unreadable', '无法读取此 Windows 用户的本地任务，请重新解析。') from None
+        raise Problem('unreadable', '无法读取此用户的本地任务，请重新解析。') from None
 
 
 def lookup(db, job_id, *, state_only=False):

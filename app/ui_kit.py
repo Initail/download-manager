@@ -1,12 +1,11 @@
 """各页面共用的小控件、图标和文件位置。"""
 import os
-import subprocess
 import sys
 import weakref
 import shiboken6
 from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QWidget
-from . import icons, ui
+from . import desktop_files, icons, ui
 from .config import ROOT
 from .theme import c
 
@@ -18,13 +17,13 @@ def reveal_in_explorer(path, inside=False):
     """在资源管理器里显示文件。inside：是文件夹就直接打开。已经不在了的，打开上面还在的那一层。
     一层都进不去（盘没插好、网络盘没连上）返回 False"""
     if os.path.isfile(path) or not inside and os.path.exists(path):
-        subprocess.Popen(['explorer', '/select,', os.path.normpath(path)])
+        desktop_files.reveal(path)
         return True
     while not os.path.isdir(path):
         if os.path.dirname(path) == path:
             return False
         path = os.path.dirname(path)
-    os.startfile(path)
+    desktop_files.open_item(path)
     return True
 
 
@@ -112,7 +111,7 @@ def centered(inner, max_w=COLUMN, margins=(24, 0, 24, 0)):
 
 
 def scroll_area(content, bar='fluent'):
-    """带平滑滚动和 Claude 款滚动条的滚动区（侧边栏、解析结果、历史、下载页、设置面板都用它，见 ui.FluentBar）。
+    """带平滑滚动和 轻量滚动条的滚动区（侧边栏、解析结果、历史、下载页、设置面板都用它，见 ui.FluentBar）。
     bar='fluent_center'：左边也留出滚动条那么宽，里面居中的一列和滚动区外面居中的东西对齐。"""
     sa = ui.SmoothScrollArea(bar=bar)
     sa.setWidgetResizable(True)

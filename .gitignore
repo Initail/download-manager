@@ -1,5 +1,6 @@
 # Python dependencies and caches
 .venv/
+.agent-venv/
 venv/
 __pycache__/
 *.py[cod]
@@ -36,6 +37,7 @@ local.properties
 /build/
 /build_single_instance/
 /ffmpeg/
+/pan/bin/pan-engine
 *.apk
 *.aab
 *.zip

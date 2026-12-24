@@ -105,9 +105,9 @@ class StorageTest {
 
     @Test
     fun whereFilesGo() {
-        assertEquals("影片/链接解析下载器", Storage.folder("movies", true))
-        assertEquals("下载/链接解析下载器", Storage.folder("movies", false))         // 选了「影片」，声音还是在「下载」
-        assertEquals("下载/链接解析下载器", Storage.folder("download", true))
+        assertEquals("影片/FetchDeck", Storage.folder("movies", true))
+        assertEquals("下载/FetchDeck", Storage.folder("movies", false))         // 选了「影片」，声音还是在「下载」
+        assertEquals("下载/FetchDeck", Storage.folder("download", true))
     }
 
     @Test

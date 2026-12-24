@@ -502,7 +502,11 @@ class LiveTest(unittest.TestCase):
             data = f.read()
         self.assertLess(data.index(b'mdat'), data.index(b'moov'))
         self.assertIn(b'covr', data)
-        self.assertEqual(*(ff('-i', name, '-map', '0:v:0', '-map', '0:a:0', '-f', 'md5', '-') for name in ('live.flv', t.filepath)))
+        # FLV 与 MP4 的包交错顺序可能不同，逐轨核对解码后的画面和声音。
+        streams = [ff('-i', name, '-map', '0:v:0', '-map', '0:a:0', '-f', 'streamhash', '-')
+                   for name in ('live.flv', t.filepath)]
+        self.assertEqual(len(streams[0].splitlines()), 2)
+        self.assertEqual(*streams)
 
     @needs('yt_dlp')
     def test_flv_address(self):

@@ -11,7 +11,7 @@ import tempfile
 
 from . import fsutil, proc_job
 
-APP_ID = '{6F1E3C5A-8B2D-4C7E-9A41-2D5B7E0C9F13}'
+APP_ID = '{AF87BDA5-8F5A-47E0-8BE1-175C66909D52}'
 _HEADER = b'Inno Setup Uninstall Log (b) 64-bit'
 
 
@@ -37,7 +37,7 @@ def directory():
     exe = Path(sys.executable)
     root = exe.parent
     try:
-        if not exe.is_absolute() or exe.name.lower() != 'linkdownloader.exe' or not exe.is_file() or _link(exe):
+        if not exe.is_absolute() or exe.name.lower() != 'fetchdeck.exe' or not exe.is_file() or _link(exe):
             return None
         # 给 C 盘腾地方的工具会把文件夹搬走、原处留个链接。还是同一份，只是安装程序不能顺着链接写，要给它真正的位置
         if any(map(_link, (root, *root.parents))):
@@ -66,7 +66,7 @@ def launch(path, digest):
     except OSError as exc:
         raise RuntimeError(f'写不进安装文件夹 {root}。请右键点软件的图标，选「以管理员身份运行」，再更新一次。磁盘满了也会这样。') from exc
     path = Path(path)
-    if (not path.is_absolute() or not re.fullmatch(r'LinkDownloader-[\d.]+-windows-setup\.exe', path.name)
+    if (not path.is_absolute() or not re.fullmatch(r'FetchDeck-[\d.]+-windows-setup\.exe', path.name)
             or _link(path) or not digest or fsutil.sha256(path) != digest):
         raise RuntimeError('安装包校验失败，请重新下载。')
     cmd = [str(path), '/SILENT', '/NORESTART', f'/DIR={root}', f'/LDUPDATE={root}', f'/WAITPID={os.getpid()}',
@@ -77,8 +77,8 @@ def launch(path, digest):
 
 # 各版自己的运行库、换入口时留的旧程序。版本号后面那几位是指纹，.old 是正在删的
 _RUNTIME = re.compile(r'_internal-(\d+(?:\.\d+)*)(?:\.old)?')
-_ENTRY = re.compile(r'LinkDownloader\.previous-(\d+(?:\.\d+)*)(?:-[0-9a-f]{8})?\.exe', re.I)
-_OURS = ('linkdownloader.exe', 'linkdownloadermcp.exe', '链接解析下载器.exe')
+_ENTRY = re.compile(r'FetchDeck\.previous-(\d+(?:\.\d+)*)(?:-[0-9a-f]{8})?\.exe', re.I)
+_OURS = ('fetchdeck.exe', 'fetchdeckmcp.exe', 'FetchDeck.exe')
 
 
 def _number(version):
@@ -116,7 +116,7 @@ def _drop_292(root):
     old, tools = root / '_internal', root / 'ffmpeg'
     if _link(old) or not (old / 'pan-engine.exe').is_file():
         return False
-    if any(exe.name.lower() not in _OURS and not exe.name.lower().startswith(('unins', 'linkdownloader.previous-'))
+    if any(exe.name.lower() not in _OURS and not exe.name.lower().startswith(('unins', 'fetchdeck.previous-'))
            for exe in root.glob('*.exe')):
         return False
     _idle(old)
@@ -134,7 +134,7 @@ def _drop_292(root):
 
 def _helper_moved_on(root, runtime):
     """AI 助手用的也是这一版的文件了吗。安装时没换上的（installer.iss 的 ActivateMcp），它还靠旧版的运行库，先补着换；换不了就不能删旧的"""
-    helper, fresh = root / 'LinkDownloaderMCP.exe', runtime / 'mcp.new'
+    helper, fresh = root / 'FetchDeckMCP.exe', runtime / 'mcp.new'
     if not helper.exists():
         return True
     lines = (runtime / 'installed-files.sha256').read_text(encoding='utf-8-sig').splitlines()
@@ -160,7 +160,7 @@ def drop_old():
             return 0
     except (OSError, ValueError, StopIteration):
         return 0
-    for path in root.glob('LinkDownloader.previous-*.exe'):
+    for path in root.glob('FetchDeck.previous-*.exe'):
         found = _ENTRY.fullmatch(path.name)
         if found and _number(found[1]) <= now and not _link(path):
             with contextlib.suppress(OSError):

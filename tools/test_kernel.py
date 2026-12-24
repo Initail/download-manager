@@ -51,7 +51,7 @@ class UpdateTest(unittest.TestCase):
     def test_missing_version_does_not_import_before_check(self):
         """电脑设置页和后台检查都可能赶在预加载前。读取版本不能绕过更新包自检。"""
         with tempfile.TemporaryDirectory(dir=_BOX) as appdata:
-            root = Path(appdata, 'VideoDownloader')
+            root = Path(appdata, 'FetchDeck')
             pkg = root / 'core_update.next' / 'yt_dlp'
             pkg.mkdir(parents=True)
             (root / 'config.json').write_bytes(b'{}')
@@ -79,7 +79,7 @@ assert cu.current_version() not in ('2099.01.01', '未知', '（加载中）')
         """文件哈希全对也可能不能用。不能把坏包的一部分和内置版混起来。"""
         for problem in ('raise RuntimeError("broken module")', 'class YoutubeDL: pass'):
             with self.subTest(problem=problem), tempfile.TemporaryDirectory(dir=_BOX) as appdata:
-                root = Path(appdata, 'VideoDownloader')
+                root = Path(appdata, 'FetchDeck')
                 root.mkdir()
                 (root / 'config.json').write_bytes(b'{}')
                 neighbor = root / 'core_update.mine'
@@ -109,7 +109,7 @@ assert cu.current_version() != '2099.01.01'
     def test_usable_update(self):
         import importlib.util
         with tempfile.TemporaryDirectory(dir=_BOX) as appdata:
-            root = Path(appdata, 'VideoDownloader')
+            root = Path(appdata, 'FetchDeck')
             root.mkdir()
             (root / 'config.json').write_bytes(b'{}')
             folder = root / 'core_update.next'

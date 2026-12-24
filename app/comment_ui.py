@@ -23,7 +23,7 @@ from .widgets import ElidedLabel
 
 
 def spark_svg():
-    """软件标志（星芒落点）→ SVG，用在导出的网页页眉"""
+    """软件标志（下载标记落点）→ SVG，用在导出的网页页眉"""
     paths = []
     for p in spark_paths(100):
         d = []

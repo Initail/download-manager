@@ -19,7 +19,7 @@ if os.environ.get('VD_BARE'):
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXE = '.exe' if os.name == 'nt' else ''      # 和 app/config.py 的 exe_name 一样（这里还不能导入 app）
-PROGRAMS = {'ffmpeg': os.path.join(ROOT, 'ffmpeg', 'ffmpeg' + EXE), 'node': shutil.which('node') or r'D:\AI\nodejs\node.exe'}
+PROGRAMS = {'ffmpeg': os.path.join(ROOT, 'ffmpeg', 'ffmpeg' + EXE), 'node': shutil.which('node') or ''}
 BRIDGE = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'python')       # 手机版的 Python（android_bridge、cloud_bridge）
 _box = None
 
@@ -36,10 +36,14 @@ def sandbox():
             sys.path.insert(0, ROOT)
         # 项目文件夹里可能有旧版留下的数据。数据文件夹是空的，config.py 就会去那里搬；B站 登录的旧文件搬完还会删掉。
         # 先放一份空的设置，再让它别看那个地方
-        os.mkdir(os.path.join(_box, 'VideoDownloader'))
-        with open(os.path.join(_box, 'VideoDownloader', 'config.json'), 'w', encoding='utf-8') as f:
+        os.mkdir(os.path.join(_box, 'FetchDeck'))
+        with open(os.path.join(_box, 'FetchDeck', 'config.json'), 'w', encoding='utf-8') as f:
             f.write('{}')
         from app import bilibili
+        if sys.platform == 'darwin':
+            # 回归测试只使用进程内的临时密钥，不接触开发者的钥匙串。
+            from app import mac_store
+            mac_store._keys.update(desktop=os.urandom(32), pan=os.urandom(32))
         bilibili._OLD_PATHS = [p for p in bilibili._OLD_PATHS if p.startswith(_box)]
     return _box
 

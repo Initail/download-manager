@@ -4,7 +4,7 @@ import time
 from PySide6.QtCore import QPoint, Qt, QTimer
 from PySide6.QtGui import QKeySequence
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QVBoxLayout
-from . import APP_NAME, avatar, icons, ui
+from . import desktop_files, APP_NAME, avatar, icons, ui
 from .history import PAN, VIDEO
 from .theme import c
 from .titlebar import TITLE_H
@@ -22,7 +22,7 @@ class SidebarMixin:
         sb.setObjectName('sidebar')
         self.sidebar = sb
         v = QVBoxLayout(sb)
-        # 右边不留边距：中间的滚动区一直伸到侧边栏右边缘，滚动条就在最右边那 10px 里（和 Claude 一样）；
+        # 右边不留边距：中间的滚动区一直伸到侧边栏右边缘，滚动条就在最右边那 10px 里；
         # 最上面一行、左下角的头像各自在右边留 10px。最上面一行放在标题栏那一行（TITLE_H）的正中
         v.setContentsMargins(10, (TITLE_H - 32) // 2, 0, 10)
         v.setSpacing(0)
@@ -40,7 +40,7 @@ class SidebarMixin:
         self.side_top = top
         v.addLayout(top)
         v.addSpacing(10)
-        # 「解析新链接 / 搜索 / 下载 / 历史记录」和下面的分区、最近下载在同一个滚动区里，一起滚（和 Claude 侧边栏一样）
+        # 「解析新链接 / 搜索 / 下载 / 历史记录」和下面的分区、最近下载在同一个滚动区里，一起滚
         side = clear_widget()
         sl = QVBoxLayout(side)
         sl.setContentsMargins(0, 0, 0, 0)
@@ -53,7 +53,7 @@ class SidebarMixin:
         self.nav_new = NavItem('解析新链接', special=True)
         self.nav_new.setCheckable(True)
         self.nav_new.clicked.connect(self._new_parse)
-        self.nav_search = NavItem('搜索', 'search')       # 和 Claude 一样放在「新建」下面
+        self.nav_search = NavItem('搜索', 'search')       # 和 桌面端 一样放在「新建」下面
         self.nav_search.setCheckable(False)
         self.nav_search.setToolTip('搜索下载记录和分区（Ctrl+K）')
         self.nav_search.clicked.connect(self._open_search)
@@ -166,7 +166,7 @@ class SidebarMixin:
         return n
 
     def _refresh_sidebar(self, delay=0):
-        """刷新侧边栏的「分区」和「最近下载」（像 Claude 侧边栏的项目和最近对话）。
+        """刷新侧边栏的「分区」和「最近下载」。
         delay 毫秒后才真正去查，期间再来的刷新合并成一次：一批任务同时完成时只刷新一次，不会闪。"""
         left = self._side_timer.remainingTime() if self._side_timer.isActive() else None
         if left is None or delay < left:
@@ -303,7 +303,7 @@ class SidebarMixin:
 
     def _open_recent(self, h):
         if h['filepath'] and os.path.exists(h['filepath']):
-            os.startfile(h['filepath'])
+            desktop_files.open_item(h['filepath'])
         else:
             self.notify('文件已被移动或删除，可以右键「重新解析」再下载一次', 'error')
 

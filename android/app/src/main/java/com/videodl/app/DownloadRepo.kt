@@ -169,7 +169,7 @@ class DownloadTask(val id: Long, item: VideoItem, optIndex: Int, val burn: Boole
     }
     /** 图文帖：只下这几张（第几张，从 1 起）；null = 全部 */
     var pick: List<Int>? = null
-    /** 存到哪了（给用户看，如「「下载/链接解析下载器」」）：存的时候记下，之后改了保存位置也不变 */
+    /** 存到哪了（给用户看，如「「下载/FetchDeck」」）：存的时候记下，之后改了保存位置也不变 */
     var savedWhere by mutableStateOf("")
     val active get() = status in ACTIVE
     val clearable get() = status == TaskStatus.DONE || status == TaskStatus.CANCELLED
@@ -736,7 +736,7 @@ object DownloadRepo {
         }
     }
 
-    /** 图文帖：图片（和实况视频）存进相册的「链接解析下载器/<标题>」文件夹；只有一张图时直接放在「链接解析下载器」里 */
+    /** 图文帖：图片（和实况视频）存进相册的「FetchDeck/<标题>」文件夹；只有一张图时直接放在「FetchDeck」里 */
     private suspend fun VideoSlots.Permit.saveGallery(task: DownloadTask, r: org.json.JSONObject, files: List<File>, stop: () -> Boolean) {
         val tree = Storage.tree(app)
         beforeSaving(tree != null, stop)

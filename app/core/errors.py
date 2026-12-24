@@ -4,9 +4,10 @@ import errno
 import logging
 import os
 import re
+import sys
 import urllib.parse
 from .. import bilibili, fastdl, fragfix, core
-from ..config import ROOT, ffmpeg_dir
+from ..config import ROOT, exe_name, ffmpeg_dir
 from ..login_check import QISHUI
 
 
@@ -40,7 +41,7 @@ YUANBAO_PAGE = '腾讯元宝网页'
 def _ffmpeg():
     """正在用的 ffmpeg 在软件文件夹里的哪儿。每一版放在自己的文件夹里，更新以后位置会变，把旧的加进信任不管用"""
     d = ffmpeg_dir()
-    return os.path.join(os.path.relpath(d, ROOT), 'ffmpeg.exe') if d else 'ffmpeg.exe'
+    return os.path.join(os.path.relpath(d, ROOT), exe_name('ffmpeg')) if d else exe_name('ffmpeg')
 
 
 # 按顺序决定短提示和解析卡片。登录、X 敏感内容、内核过期等可以同时命中。
@@ -69,6 +70,8 @@ RULES = (
     Rule('ended', r'live (?:event has ended|stream recording is not available)', '直播已经结束了，没有能下载的回放（有的要等网站处理一阵才出来）'),
     Rule('lock', r'WinError 32|being used by another process|另一个程序正在使用此文件', FILE_LOCKED),
     Rule('blocked', r'(?:Pre|Post)processing:.*Permission denied',
+         'ffmpeg 无法写入文件。请在「系统设置 → 隐私与安全性 → 文件与文件夹」允许访问下载目录，或更换保存位置。'
+         if sys.platform == 'darwin' else
          '下载完了，但 ffmpeg 往下载文件夹里写不了文件，没法合并：多半是安全软件拦了它，或者开了 Windows 的「受控制的文件夹访问」。'
          f'把软件文件夹里的 {_ffmpeg()} 加进信任，再点重试（软件更新以后要重新加一次）；或者换一个下载文件夹，重新下载'),
     Rule('access', r'\[WinError 5\]|\[Errno 13\]', NO_WRITE_ACCESS),

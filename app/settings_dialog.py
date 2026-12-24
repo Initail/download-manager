@@ -1,4 +1,4 @@
-"""设置面板：盖在主窗口上的模态面板（像 Claude 应用的设置），左边分类、右边一行行的选项，改了立即生效。"""
+"""设置面板：盖在主窗口上的模态面板，左边分类、右边一行行的选项，改了立即生效。"""
 import datetime
 import os
 import sys
@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (
 )
 
 from .ui_kit import label as _label
-from . import APP_NAME, APP_VERSION, avatar, bilibili, core_update, hotkey, pan, theme, ui
+from . import desktop_files, APP_NAME, APP_VERSION, avatar, bilibili, core_update, hotkey, pan, theme, ui
 from .config import (
     BROWSERS, CODEC_PREFERENCES, COOKIE_MODES, DANMAKU_AREAS, DATA, FILENAME_TEMPLATES, PENDING, ROOT, SUB_LANG_MODES,
     SUBFOLDER_MODES, has_legacy_data, import_legacy,
@@ -134,7 +134,7 @@ class SettingsPanel(ui.Overlay):
         nav.setContentsMargins(16, 6, 8, 16)
         nav.setSpacing(2)
         self.navs = {}
-        self._page_list = list(PAGES)
+        self._page_list = [page for page in PAGES if page[0] != 'ai' or win.ai is not None]
         self._page_list.insert(len(self._page_list) - 1, ('cloud', '谷歌云盘', 'cloud'))
         self._page_list.insert(len(self._page_list) - 1, ('help', '新手帮助', 'help'))
         for key, name, icon in self._page_list:
@@ -309,7 +309,7 @@ class SettingsPanel(ui.Overlay):
         self._row(lay, '头像', '选一张图片，拖动、缩放框出圆形区域；显示在侧边栏左下角', box)
         self.refresh_avatar()
         nick = QLineEdit(self.s.nickname)
-        nick.setPlaceholderText('例如：Moyer')
+        nick.setPlaceholderText('例如：小林')
         nick.setFixedWidth(220)
         nick.setMaxLength(20)
 
@@ -318,15 +318,16 @@ class SettingsPanel(ui.Overlay):
                 self.s.nickname = nick.text().strip()
                 self.win.setting_changed('nickname')
         nick.editingFinished.connect(set_nick)
-        self._row(lay, '首页该怎么称呼你？', '显示在首页的问候语里，比如「晚上好，Moyer」；留空就只打招呼', nick)
+        self._row(lay, '首页该怎么称呼你？', '显示在首页的问候语里，比如「晚上好，小林」；留空就只打招呼', nick)
         self._section(lay, '后台与快捷键')
         self._row(lay, '关闭窗口时缩小到托盘', '下载在后台继续；右键托盘图标选「退出」才会真正退出', self._toggle('close_to_tray'))
-        self.hotkey_edit = QLineEdit(self.s.hotkey)
-        self.hotkey_edit.setPlaceholderText('例如 Ctrl+Alt+D')
-        self.hotkey_edit.setFixedWidth(180)
-        self.hotkey_edit.editingFinished.connect(self._set_hotkey)
-        self.hotkey_desc = self._row(lay, '全局快捷键', '在任何地方复制视频链接后按下，软件会弹出来并开始解析；留空 = 不使用',
-                                     self.hotkey_edit)
+        if sys.platform != 'darwin':
+            self.hotkey_edit = QLineEdit(self.s.hotkey)
+            self.hotkey_edit.setPlaceholderText('例如 Ctrl+Alt+D')
+            self.hotkey_edit.setFixedWidth(180)
+            self.hotkey_edit.editingFinished.connect(self._set_hotkey)
+            self.hotkey_desc = self._row(lay, '全局快捷键', '在任何地方复制视频链接后按下，软件会弹出来并开始解析；留空 = 不使用',
+                                         self.hotkey_edit)
         self._row(lay, '剪贴板提示', '复制了新链接、切回本窗口时，在输入框上方提示是否解析',
                   self._toggle('auto_parse_clipboard'))
 
@@ -343,11 +344,14 @@ class SettingsPanel(ui.Overlay):
                   self._font_combo('side_font_scale', self._SCALES, 200))
         self._section(lay, '字体')
         fams = sorted(QFontDatabase.families())
+        if sys.platform == 'darwin':
+            fams = [f for f in fams if not f.startswith('.') and QFontDatabase.isScalable(f)
+                    and f != 'GB18030 Bitmap']
         cjk = [f for f in fams if QFontDatabase.WritingSystem.SimplifiedChinese in QFontDatabase.writingSystems(f)]
         latin = [f for f in fams if not f.startswith('@')]
         self._row(lay, '英文字体', '界面里的英文和数字用这个字体；中文不受影响。可以选电脑上已经安装的任何字体',
                   self._font_combo('font_latin', [('', '默认（VDSans，开源）')] + [(f, f) for f in latin], 260))
-        self._row(lay, '中文字体', '界面里的中文用这个字体', self._font_combo('font_cjk', [('', '默认（微软雅黑）')] +
+        self._row(lay, '中文字体', '界面里的中文用这个字体', self._font_combo('font_cjk', [('', '默认（苹方）' if sys.platform == 'darwin' else '默认（微软雅黑）')] +
                                                                 [(f, f) for f in cjk if f != theme.DEFAULT_SANS], 260))
         self._row(lay, '标题字体', '首页问候语、页面标题等用的衬线字体（英文部分）',
                   self._font_combo('font_serif', [('', '默认（VDSerif，开源）')] + [(f, f) for f in latin], 260))
@@ -898,7 +902,7 @@ class SettingsPanel(ui.Overlay):
     def _open_cookie_dir(self):
         from . import core
         os.makedirs(core.COOKIE_DIR, exist_ok=True)
-        os.startfile(core.COOKIE_DIR)
+        desktop_files.open_item(core.COOKIE_DIR)
 
     def _sync_cookie_widgets(self):
         mode = self.cookie_mode.currentData()
@@ -1024,6 +1028,11 @@ class SettingsPanel(ui.Overlay):
             return
         ver = runtime_update.installed_version()
         others = [n for n in core._find_js_runtimes(verify=False) if not (n == 'deno' and ver)]
+        if sys.platform == 'darwin':
+            self.deno_btn.hide()
+            self.deno_desc.title.setText('YouTube 组件：' + (' / '.join(others) or '未安装'))
+            self.deno_desc.set_tip('使用本机的 Deno、Node.js 或 Bun。安装后请重新打开软件。')
+            return
         if ver:
             self.deno_desc.title.setText(f'YouTube 组件：Deno {ver}')
             self.deno_desc.set_tip('YouTube 的验证脚本要靠它运行。每周自动检查一次新版本')
@@ -1071,7 +1080,7 @@ class SettingsPanel(ui.Overlay):
         self.ai_box = QHBoxLayout()
         self.ai_box.setSpacing(6)
         self.ai_desc = self._row(lay, '对话文件夹', '用 Codex 或 Claude Code 打开这个文件夹，把链接发给它，选好清晰度就会下载到电脑上。'
-                                 '第一次打开时，它会问要不要信任这个文件夹、启用 link_downloader，选允许', self.ai_box)
+                                 '第一次打开时，它会问要不要信任这个文件夹、启用 fetchdeck，选允许', self.ai_box)
         box = QHBoxLayout()
         box.setSpacing(6)
         for kind, name in (('claude', 'Claude Code'), ('codex', 'Codex'), ('json', '通用配置')):
@@ -1108,7 +1117,7 @@ class SettingsPanel(ui.Overlay):
     def _ai_usable(self):
         if self.win.ai.installed():
             return True
-        ui.alert(self.win, '下载助手不见了', '软件文件夹里的 LinkDownloaderMCP.exe 没有了，多半是被杀毒软件删掉了，AI 工具会连不上。\n\n'
+        ui.alert(self.win, '下载助手不见了', '软件文件夹里的 FetchDeckMCP.exe 没有了，多半是被杀毒软件删掉了，AI 工具会连不上。\n\n'
                  '请在杀毒软件里恢复它、加到信任，或者重新安装软件。')
         return False
 
@@ -1125,7 +1134,7 @@ class SettingsPanel(ui.Overlay):
                 ui.alert(self.win, '对话文件夹没有准备好', f'{e}\n\n{ai.folder}')
                 return
             log('warning', f'对话文件夹里的说明没有更新（{type(e).__name__}）')       # 原来的照样能用，先打开
-        os.startfile(ai.folder)
+        desktop_files.open_item(ai.folder)
         self.refresh_ai()
         if kept:            # 资源管理器会盖住窗口，写在这一行里，回来还看得到
             self.ai_desc.set_status(f'{ai.folder}\n{"、".join(kept)} 改过，没有动。想换成软件自带的，删掉它再点一次「打开」')
@@ -1164,7 +1173,7 @@ class SettingsPanel(ui.Overlay):
         folder = self.win.ai.output()
         try:
             os.makedirs(folder, exist_ok=True)
-            os.startfile(folder)
+            desktop_files.open_item(folder)
         except OSError:
             self.win.notify(f'打不开 {folder}', 'error')
 
@@ -1181,8 +1190,8 @@ class SettingsPanel(ui.Overlay):
                   '已经下好的视频、网盘文件，右键选「上传到谷歌云盘」。进度显示在对应的下载任务上。')
         self._row(lay, '上传后保留本地文件', '关闭后，上传成功的文件会移到回收站（可以从回收站恢复）',
                   self._toggle('cloud_keep_local'), tip=False)
-        self._row(lay, '云盘里的位置', '链接解析下载器 / 视频分区 / 平台 / 年-月\n'
-                  '链接解析下载器 / 网盘分区 / 网盘名 / 年-月\n认不出来源平台的网站放在「其他网站」',
+        self._row(lay, '云盘里的位置', 'FetchDeck / 视频分区 / 平台 / 年-月\n'
+                  'FetchDeck / 网盘分区 / 网盘名 / 年-月\n认不出来源平台的网站放在「其他网站」',
                   self._cloud_open_btn)
         self._section(lay, '帮助')
         self._row(lay, '使用教程与常见问题', '第一次用要先在 Google Cloud 创建一个自己的密钥（免费，约 10 分钟，只需做一次）',
@@ -1272,8 +1281,7 @@ class SettingsPanel(ui.Overlay):
         lay.addSpacing(20)
         text = _label('粘贴分享链接就能下载：视频支持 抖音、快手、视频号、B站、YouTube、X、TikTok 等上千个网站；'
                       '网盘支持 百度网盘、夸克网盘、123云盘、Mega、PikPak 的分享。\n\n'
-                      '这个软件的代码几乎全部由 Claude 编写。图标「星芒落点」和界面风格都是向 Claude 应用致敬的原创设计，'
-                      '不是 Anthropic 的官方作品，本项目与 Anthropic 没有任何官方关系。', 'rowDesc', wrap=True)
+                      'FetchDeck 由 Initail 维护。Agent 通过本机 MCP 服务连接，下载文件保存在你的设备上。', 'rowDesc', wrap=True)
         text.setStyleSheet(f'font-size: {theme.fs(13)}px;')
         lay.addWidget(text)
         self._section(lay, '致谢')
@@ -1296,7 +1304,7 @@ class SettingsPanel(ui.Overlay):
                 folder = os.path.join(getattr(sys, '_MEIPASS', ROOT), 'notices')
                 try:
                     texts = []
-                    for name in ('windows', 'common'):
+                    for name in (('common',) if sys.platform == 'darwin' else ('windows', 'common')):
                         with open(os.path.join(folder, name + '.txt'), encoding='utf-8') as f:
                             texts.append(f.read())
                     reader.setPlainText('\n\n'.join(texts))
@@ -1307,21 +1315,23 @@ class SettingsPanel(ui.Overlay):
         self._row(lay, '随包许可原文', '组件版本、版权声明和许可条款，可离线阅读。', _btn('查看或收起', show_notices))
         lay.addWidget(reader)
         self._section(lay, '交流与反馈')
-        from . import help_guide
-        from .help_ui import copy_qq
-        self._row(lay, f'QQ 交流群 {help_guide.QQ_GROUP}', '和其他用户、作者一起交流；遇到问题也可以在群里问',
-                  _btn('复制群号', lambda: copy_qq(self.win.notify)), tip=False)
+        from .help_ui import copy_project
+        self._row(lay, '项目反馈', '查看项目说明、版本和反馈入口',
+                  _btn('复制项目地址', lambda: copy_project(self.win.notify)), tip=False)
         self._row(lay, '新手帮助', '每个功能怎么用、常见问题', _btn('打开', lambda: self.show_page('help')))
         self._section(lay, '软件更新')
-        self.app_check_btn = _btn('检查更新', self._check_app)
-        self.app_update_row = self._row(lay, f'当前版本 {APP_VERSION}', '新版本发布在 GitHub。用安装包装的可以在软件里直接下载并安装；'
-                                        '免安装版下载新的压缩包，解压成一个新的文件夹来用。设置和历史记录都会保留',
-                                        self.app_check_btn)
-        self._row(lay, '启动时检查软件新版本', '有新版本时在侧边栏左下角提示，可以选择跳过某个版本', self._toggle('check_app_update'))
+        if sys.platform == 'darwin':
+            self._row(lay, f'当前版本 {APP_VERSION} · macOS', '本地开发版，更新后重新构建应用即可。')
+        else:
+            self.app_check_btn = _btn('检查更新', self._check_app)
+            self.app_update_row = self._row(lay, f'当前版本 {APP_VERSION}', '新版本发布在 GitHub。用安装包装的可以在软件里直接下载并安装；'
+                                            '免安装版下载新的压缩包，解压成一个新的文件夹来用。设置和历史记录都会保留',
+                                            self.app_check_btn)
+            self._row(lay, '启动时检查软件新版本', '有新版本时在侧边栏左下角提示，可以选择跳过某个版本', self._toggle('check_app_update'))
         self._section(lay, '数据')
         box = QHBoxLayout()
         box.setSpacing(6)
-        box.addWidget(_btn('打开', lambda: os.startfile(DATA)))
+        box.addWidget(_btn('打开', lambda: desktop_files.open_item(DATA)))
         box.addWidget(_btn('导入旧版数据…', self._import_legacy))
         self._row(lay, '数据文件夹', '设置、历史记录、登录信息、头像和日志都在这里，卸载或升级软件不会丢：', box, status=DATA)
         lay.addSpacing(18)
@@ -1329,7 +1339,7 @@ class SettingsPanel(ui.Overlay):
         h.setSpacing(8)
         from .gui import GITHUB_URL
         h.addWidget(_btn('GitHub 项目主页', lambda: QDesktopServices.openUrl(QUrl(GITHUB_URL)), 'primary'))
-        h.addWidget(_btn('打开程序文件夹', lambda: os.startfile(ROOT)))
+        h.addWidget(_btn('打开程序文件夹', lambda: desktop_files.open_item(ROOT)))
         h.addStretch(1)
         lay.addLayout(h)
 
@@ -1367,7 +1377,7 @@ class SettingsPanel(ui.Overlay):
 
     def _import_legacy(self):
         """2.1 之前的版本把数据放在程序文件夹里：选那个文件夹，把设置、历史、登录信息、头像搬过来。"""
-        src = QFileDialog.getExistingDirectory(self.win, '选择旧版「链接解析下载器 / 视频解析下载器」所在的文件夹')
+        src = QFileDialog.getExistingDirectory(self.win, '选择旧版「FetchDeck / 视频解析下载器」所在的文件夹')
         if not src:
             return
         if os.path.normcase(os.path.abspath(src)) == os.path.normcase(os.path.abspath(DATA)):

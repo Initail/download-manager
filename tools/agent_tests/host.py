@@ -10,6 +10,21 @@ if __name__ == '__main__':
 
     port, sandbox = sys.argv[1:3]
     base = Path(sandbox).resolve()
+    if sys.platform == 'darwin':
+        import os
+        import tempfile
+        from app import mac_store
+        test_key = base / 'fixture.key'
+        if not test_key.exists():
+            # 两个 MCP 客户端可能同时发现工具，只发布完整的本轮测试密钥。
+            with tempfile.NamedTemporaryFile(dir=base) as f:
+                f.write(os.urandom(32))
+                f.flush()
+                try:
+                    os.link(f.name, test_key)
+                except FileExistsError:
+                    pass
+        mac_store._keys['desktop'] = test_key.read_bytes()
     runtime = sandbox_runtime(base, int(port))
     install(runtime.sample_origin)
     if sys.argv[3:] in (['drain'], ['app-drain'], ['app-resume']):

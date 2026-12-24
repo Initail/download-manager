@@ -6,7 +6,7 @@ import threading
 
 
 def comments_fetch(url, opts_json, out_root, callback, yt_key=''):
-    """抓评论区并导出到 out_root（App 缓存目录）；Kotlin 端再把文件存进「下载/链接解析下载器/评论」。
+    """抓评论区并导出到 out_root（App 缓存目录）；Kotlin 端再把文件存进「下载/FetchDeck/评论」。
     网页把图片、头像、表情嵌在里面（只有一个文件，手机上打开、发给别人都能看到图）。
     callback（Kotlin 对象）：on_progress(json 字符串)、is_cancelled()。
     yt_key：YouTube Data API v3 密钥（可选；空 = 用 yt-dlp 抓）。

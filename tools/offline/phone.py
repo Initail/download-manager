@@ -98,7 +98,7 @@ class PhoneCoreInfoTest(unittest.TestCase):
         from pathlib import Path
         from app import core_update as cu
         self.data = Path(self.enterContext(tempfile.TemporaryDirectory(dir=_TMP)))
-        self.root = self.data / 'VideoDownloader'
+        self.root = self.data / 'FetchDeck'
         self.root.mkdir()
         (self.root / 'config.json').write_bytes(b'{}')
         self.neighbor = self.root / 'core_update.mine'

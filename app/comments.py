@@ -1183,7 +1183,7 @@ def write_html(result, path, logo_svg=''):
         f.write(tail)
 
 
-LOGO_SVG = ''          # 界面层启动时填上软件的标志（星芒落点），网页页眉用
+LOGO_SVG = ''          # 界面层启动时填上软件的标志（下载标记落点），网页页眉用
 
 
 def export(result, out_dir):

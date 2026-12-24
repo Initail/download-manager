@@ -17,7 +17,7 @@ internal class CoreUpdateModel(private val vm: MainViewModel) {
     var coreBusy by mutableStateOf(false)
     var coreProgress by mutableStateOf(0f)
     var coreStatus by mutableStateOf("")
-    var autoCoreUpdate by mutableStateOf(true)
+    var autoCoreUpdate by mutableStateOf(false)
     var coreChannel by mutableStateOf("stable")                // 内核更新通道：stable 稳定版 / nightly 预览版
     var coreNew by mutableStateOf("")                          // 解析失败后查到的新内核版本（失败卡片上出现「更新内核后重试」）
     private var coreCheckedOnFailure = false                   // 解析失败触发的检查：每次启动最多一次

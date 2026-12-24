@@ -18,7 +18,7 @@ from PySide6.QtWidgets import (
 )
 
 from .ui_kit import label as _label, clear_widget as _clear
-from . import icons, theme, ui
+from . import desktop_files, icons, theme, ui
 from .folder_dialog import TextDialog
 from .history import PAN
 from .pan import (
@@ -104,7 +104,7 @@ def _button(text, slot=None, name='', tip='', icon=None):
 # ---------------------------------------------------------------- 小部件
 
 class ProviderTile(QWidget):
-    """卡片左边的网盘「封面」：浅灰圆角底 + 网盘 logo（单色，跟着主题变）。打开分享时显示转动的星芒。"""
+    """卡片左边的网盘「封面」：浅灰圆角底 + 网盘 logo（单色，跟着主题变）。打开分享时显示转动的下载标记。"""
 
     def __init__(self, provider, w=176, h=99, radius=10, parent=None):
         super().__init__(parent)
@@ -919,7 +919,7 @@ class PanCard(Card):
         ic = lambda name: icons.icon(name, c('text2'))   # noqa: E731
         url = self.link.get('url', '')
         m.addAction(ic('copy'), '复制分享链接', lambda: QGuiApplication.clipboard().setText(self.share_url()))
-        m.addAction(ic('external'), '在浏览器里打开', lambda: os.startfile(url) if url else None)
+        m.addAction(ic('external'), '在浏览器里打开', lambda: desktop_files.open_item(url) if url else None)
         if self.state == 'list':
             m.addAction(ic('refresh'), '重新读取', lambda: self.open())
         m.addSeparator()
@@ -1146,7 +1146,7 @@ class PanBatchView(Card):
         if st['total'] and st['done'] == st['total']:
             path = self.batch.location(self.win.pan)
             if path and os.path.exists(path):
-                os.startfile(path)
+                desktop_files.open_item(path)
 
     def _primary(self):
         st = self.batch.stats(self.win.pan)
@@ -1161,7 +1161,7 @@ class PanBatchView(Card):
         elif st['total'] and st['done'] == st['total']:
             path = self.batch.location(self.win.pan)
             if path and os.path.exists(path):
-                os.startfile(path)
+                desktop_files.open_item(path)
             else:
                 self.win.notify('文件已被移动或删除', 'error')
 

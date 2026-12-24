@@ -1,4 +1,4 @@
-"""首页问候语（像 Claude 应用那样）：按系统时间、星期几、节日随机挑一句。
+"""首页问候语：按系统时间、星期几、节日随机挑一句。
 安卓版用的是照着这里写的 Greetings.kt（安卓版没有网盘下载，所以没有网盘那一句）。
 
 模板里的 {n} 是称呼；没设置称呼时自动去掉「，{n}」「{n}，」。
@@ -95,6 +95,8 @@ _last = {'text': ''}
 
 
 def greeting(name='', now=None):
+    if not name and now is None:
+        return '想保存什么？'
     """随机挑一句问候语：节日当天优先说节日；平时按时段、星期几和一些日常问候混着来，不和上一句重复。"""
     now = now or datetime.datetime.now()
     name = (name or '').strip()
@@ -112,6 +114,6 @@ def greeting(name='', now=None):
 if __name__ == '__main__':      # 预览：python -m app.greetings
     for h in (1, 7, 10, 12, 15, 18, 21, 23):
         t = datetime.datetime(2026, 11, 3, h)
-        print(h, [greeting('Moyer', t) for _ in range(4)], greeting('', t))
-    print('国庆', greeting('Moyer', datetime.datetime(2026, 10, 3, 20)))
+        print(h, [greeting('小林', t) for _ in range(4)], greeting('', t))
+    print('国庆', greeting('小林', datetime.datetime(2026, 10, 3, 20)))
     print('中秋', greeting('', datetime.datetime(2026, 9, 25, 20)))

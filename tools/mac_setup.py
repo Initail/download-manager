@@ -1,0 +1,54 @@
+"""为 Apple Silicon 准备本地 FFmpeg 和网盘引擎，源码和 .app 共用。"""
+import concurrent.futures
+import gzip
+import hashlib
+import os
+import platform
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+BASE = 'https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/'
+# GitHub Releases 给出的原始可执行文件 SHA-256。传输用同版的 gzip 包。
+TOOLS = {
+    'ffmpeg': 'a90e3db6a3fd35f6074b013f948b1aa45b31c6375489d39e572bea3f18336584',
+    'ffprobe': 'bb2db6f5d8cef919da12fbf592119a987202a8c060a886f3cab091f9cab90b64',
+}
+TAGS = 'nowebtorrent,purego_utp,nosqlite'
+
+
+def media(name):
+    dest = ROOT / 'ffmpeg' / name
+    dest.parent.mkdir(exist_ok=True)
+    if not dest.exists():
+        with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
+            archive = Path(tmp) / (name + '.gz')
+            subprocess.run(['curl', '-fsSL', '--retry', '3', '--max-time', '1200', '-C', '-',
+                            BASE + name + '-darwin-arm64.gz', '-o', archive], check=True)
+            path = Path(tmp) / name
+            with gzip.open(archive, 'rb') as inp:
+                path.write_bytes(inp.read(64 << 20))
+            if hashlib.sha256(path.read_bytes()).hexdigest() != TOOLS[name]:
+                raise ValueError(f'{name} 文件校验失败')
+            path.chmod(0o755)
+            os.link(path, dest)
+    elif hashlib.sha256(dest.read_bytes()).hexdigest() != TOOLS[name]:
+        raise ValueError(f'已有其他版本，未覆盖 {dest}，请先移走再重新运行')
+    print(subprocess.check_output([dest, '-version'], text=True).splitlines()[0], flush=True)
+
+
+def build_engine():
+    subprocess.run(['go', 'build', '-p', '3', '-mod=readonly', '-tags', TAGS, '-trimpath', '-ldflags', '-s -w',
+                    '-o', 'bin/pan-engine', './cmd/pan-engine'], cwd=ROOT / 'pan',
+                   env=dict(os.environ, GOARCH='arm64', CGO_ENABLED='0'), check=True)
+
+
+if __name__ == '__main__':
+    if sys.platform != 'darwin' or platform.machine() != 'arm64':
+        raise SystemExit('请使用 Apple Silicon Mac 和原生 arm64 的 Python 3.13')
+    with concurrent.futures.ThreadPoolExecutor(2) as pool:
+        list(pool.map(media, TOOLS))
+    if '--media-only' not in sys.argv:
+        build_engine()

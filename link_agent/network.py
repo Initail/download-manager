@@ -313,7 +313,7 @@ class Network:
              metadata_limit=0, site_session=None, playback=None, first_location=False):
         if method not in ('GET', 'HEAD', 'POST') or (method == 'POST' and not isinstance(data, bytes)):
             raise Problem('method', '不支持这个站点的请求方式。')
-        sent = {'User-Agent': 'LinkDownloader/1.0', 'Accept': '*/*', 'Accept-Encoding': 'identity',
+        sent = {'User-Agent': 'FetchDeck/1.0', 'Accept': '*/*', 'Accept-Encoding': 'identity',
                 'Connection': 'close'}
         for key, value in (headers or {}).items():
             name = key.title()

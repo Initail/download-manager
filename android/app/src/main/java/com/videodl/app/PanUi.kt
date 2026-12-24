@@ -51,7 +51,7 @@ import java.io.File
 
 // ================================================================ 小部件
 
-/** 卡片左边的网盘「封面」：浅灰圆角底 + 网盘 logo（单色，跟着主题变）；打开分享时星芒在转 */
+/** 卡片左边的网盘「封面」：浅灰圆角底 + 网盘 logo（单色，跟着主题变）；打开分享时下载标记在转 */
 @Composable
 fun ProviderTile(provider: String, w: Dp, h: Dp, busy: Boolean = false) {
     Box(Modifier.size(width = w, height = h).clip(RoundedCornerShape(10.dp)).background(P.subtle)
@@ -133,7 +133,7 @@ fun openPanFile(ctx: Context, path: String, vm: MainViewModel) {
     }
 }
 
-/** 打开系统的「下载」文件夹（网盘文件在「下载/链接解析下载器/网盘」里） */
+/** 打开系统的「下载」文件夹（网盘文件在「下载/FetchDeck/网盘」里） */
 fun openDownloads(ctx: Context, vm: MainViewModel) {
     runCatching {
         ctx.startActivity(Intent(android.app.DownloadManager.ACTION_VIEW_DOWNLOADS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

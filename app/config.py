@@ -90,15 +90,16 @@ def app_root():
 
 
 def data_root():
-    """用户数据目录 %APPDATA%\\VideoDownloader：设置、下载历史、未完成的任务、网站登录信息、头像、日志、内核更新。
+    """用户数据目录 %APPDATA%\\FetchDeck：设置、下载历史、未完成的任务、网站登录信息、头像、日志、内核更新。
     装在 Program Files 里也能写；卸载 / 升级软件不会丢。B站登录和网盘账号本来就在这里。"""
-    return os.path.join(os.environ.get('APPDATA') or os.path.expanduser('~'), 'VideoDownloader')
+    base = os.path.expanduser('~/Library/Application Support' if sys.platform == 'darwin' else '~')
+    return os.path.join(os.environ.get('APPDATA') or base, 'FetchDeck')
 
 
 ROOT = app_root()
 DATA = data_root()
 CONFIG_PATH = os.path.join(DATA, 'config.json')
-DEFAULT_DOWNLOAD_DIR = os.path.join(os.path.expanduser('~'), 'Downloads', '链接解析下载器')
+DEFAULT_DOWNLOAD_DIR = os.path.join(os.path.expanduser('~'), 'Downloads', 'FetchDeck')
 
 # 2.1 之前这些数据放在程序文件夹里
 LEGACY_ITEMS = ('config.json', 'history.db', 'history.db-wal', 'history.db-shm', 'tasks.json', 'cookies', 'avatar')
@@ -141,7 +142,7 @@ def _auto_migrate():
         return
     cands = [ROOT]
     if not getattr(sys, 'frozen', False):
-        cands += [os.path.join(ROOT, 'dist', '链接解析下载器'), os.path.join(ROOT, 'dist', '视频解析下载器')]
+        cands += [os.path.join(ROOT, 'dist', 'FetchDeck'), os.path.join(ROOT, 'dist', '视频解析下载器')]
     cands = [c for c in cands if has_legacy_data(c)]
     if not cands:
         return
@@ -262,15 +263,15 @@ class Settings:
     close_to_tray: bool = True    # 关闭窗口时缩小到托盘，下载继续
     tray_hint_shown: bool = False
     tour_shown: bool = False      # 第一次打开时的新手引导看过了（设置 → 新手帮助 里能再看）
-    hotkey: str = 'Ctrl+Alt+D'    # 全局快捷键：解析剪贴板里的链接
-    check_core_update: bool = True
-    auto_core_update: bool = True   # 有新内核时在后台直接下载，重启后生效
+    hotkey: str = '' if sys.platform == 'darwin' else 'Ctrl+Alt+D'    # 全局快捷键：解析剪贴板里的链接
+    check_core_update: bool = False
+    auto_core_update: bool = False   # 用户主动开启后才能在后台下载可执行的解析内核
     core_channel: str = 'stable'    # 内核更新通道：stable 稳定版 / nightly 预览版
     show_hdr: bool = True           # 解析结果里列出 HDR / 杜比视界版本
     douyin_live: bool = True        # 抖音图文：在后台用浏览器打开帖子，找出实况图的动态部分（见 webpage.py）
     cloud_upload: bool = False      # 输入框下的「云盘」开关：下载完同时上传到谷歌云盘
     cloud_keep_local: bool = True   # 上传完保留本地文件（关掉则移到回收站）
-    check_app_update: bool = True   # 启动时检查软件新版本（GitHub 发布页）
+    check_app_update: bool = sys.platform != 'darwin'   # 启动时检查软件新版本（GitHub 发布页）
     skip_app_version: str = ''      # 用户选了「跳过这个版本」的版本号
     ai_login: bool = False          # AI 助手解析时用软件里登录的网站（link_agent/desktop.py 直接读设置文件里的这一项）
     save_subs: bool = True        # 字幕（B站 CC / YouTube 等）

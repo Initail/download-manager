@@ -864,6 +864,7 @@ class PageTest(kit.Smoke):
             kit.step(panel._cloud_login_clicked, (ui.Dialog, kit.agree))
             self.assertFalse(WIN.cloud_drive.auth.logged_in)
 
+    @unittest.skipIf(sys.platform == 'darwin', 'Mac 暂无 Windows MCP 助手')
     def test_settings_ai(self):
         """设置里的 AI 助手：准备对话文件夹、复制命令、移除，被人改过的文件不覆盖；正在下载几个显示出来"""
         WIN._open_settings('ai')
@@ -895,8 +896,8 @@ class PageTest(kit.Smoke):
 
         press('复制路径')
         self.assertEqual(QGuiApplication.clipboard().text(), str(folder))
-        for name, start in (('Claude Code', 'claude mcp add --scope user link_downloader -- '),
-                            ('Codex', 'codex mcp add link_downloader -- '), ('通用配置', '{')):
+        for name, start in (('Claude Code', 'claude mcp add --scope user fetchdeck -- '),
+                            ('Codex', 'codex mcp add fetchdeck -- '), ('通用配置', '{')):
             press(name)
             self.assertTrue(QGuiApplication.clipboard().text().startswith(start), name)
 
@@ -925,7 +926,7 @@ class PageTest(kit.Smoke):
         self.assertIn('准备并打开', buttons())
         rules.unlink()
         press('准备并打开')
-        self.assertIn('link_downloader', rules.read_text(encoding='utf-8'))
+        self.assertIn('fetchdeck', rules.read_text(encoding='utf-8'))
         kit.step(lambda: press('移除'), (ui.Dialog, kit.agree))
         self.assertFalse(folder.exists())
         kit.spin(lambda: ensure.call_count == 4, why='每次打开都顺便准备 YouTube 组件')
@@ -944,6 +945,7 @@ class PageTest(kit.Smoke):
             self.assertIn('正在下载 1 个 · 排队 2 个 · 完成 3 个 · 失败 1 个', panel.ai_files._status)
             kit.look(panel, 'ai-jobs')
 
+    @unittest.skipIf(sys.platform == 'darwin', 'Mac 暂无 Windows MCP 助手')
     def test_ai_downloads(self):
         """AI 工具请软件下载：启动下载进程，起不来只记日志；没下完时退出要问，也不能装新版本"""
         started = []
@@ -998,6 +1000,16 @@ class PageTest(kit.Smoke):
         for result in ((True, '1', '2', True, ''), (True, '1', '1', False, ''), (False, '', '', False, '没有网络')):
             panel._frozen_update_done(*result)
             kit.look(panel, 'core')
+        if sys.platform == 'darwin':
+            panel._refresh_deno()
+            self.assertTrue(panel.deno_btn.isHidden())
+            self.assertFalse(hasattr(panel, 'app_check_btn'))
+            self.assertNotIn('ai', panel.pages)
+            with mock.patch.object(app_update, 'check') as check:
+                WIN._check_app_update()
+                check.assert_not_called()
+            WIN._core_new, WIN._core_pending, WIN._core_latest = '', False, False
+            return
         for ver in ('', '2.0.0'):
             with mock.patch('app.runtime_update.installed_version', lambda: ver):
                 panel._refresh_deno()
@@ -1563,7 +1575,8 @@ class CardTest(kit.Smoke):
                     with mock.patch.object(task_files, 'away', wraps=task_files.away) as away:
                         kit.step(WIN._cancel_all, click('连失败的 1 个一起清掉'))
                     self.assertRegex(notify.call_args.args[0], '^已取消 2 个任务。还有 4 个先留着：保存位置打不开')
-                    self.assertEqual(sorted(c.args[0] for c in away.call_args_list), sorted((disk, gone)))        # 一个位置只问一次
+                    self.assertEqual(sorted(os.path.realpath(c.args[0]) for c in away.call_args_list),
+                                     sorted(map(os.path.realpath, (disk, gone))))        # 一个位置只问一次
                     self.assertEqual(WIN.manager.tasks, kept)
                     self.assertEqual([(t.status, t._stop) for t in kept],
                                      [(core.PAUSED, None), (core.PAUSED, None), (core.RUNNING, 'pause'), (core.FAILED, None)])
@@ -2096,6 +2109,10 @@ class WindowTest(kit.Smoke):
     def test_title_bar(self):
         """右上角画出来的最小化、最大化按钮（关闭在 QuitTest 里点）"""
         bar = WIN.frameless.buttons
+        if sys.platform == 'darwin':
+            self.assertIsNone(bar)
+            self.assertFalse(WIN.windowFlags() & Qt.FramelessWindowHint)
+            return
         for b in (bar.bmin, bar.bmax, bar.bclose):
             kit.hover(b)
             kit.look(b)
@@ -2536,7 +2553,7 @@ class StartTest(unittest.TestCase):
     def _probe(self, body, before_main=''):
         # 在独立进程走真正的 run 和退出流程，超时也只影响测试进程。
         with tempfile.TemporaryDirectory(prefix='vd-test-') as box, mock.patch.object(subprocess.Popen, '__init__', kit.POPEN):
-            data = os.path.join(box, 'VideoDownloader')
+            data = os.path.join(box, 'FetchDeck')
             os.mkdir(data)
             with open(os.path.join(data, 'config.json'), 'w', encoding='utf-8') as f:
                 json.dump(kit.QUIET, f)
@@ -2655,7 +2672,7 @@ sys.stdout = sys.stderr = None
         """真的从 main.py 启动（上面的窗口是 guikit 自己搭的，不走 main.py 和 gui.run()，那几行改坏了看不出来）：
         不用屏幕、不连网、不开网盘引擎，数据放在另一个临时文件夹，窗口出来 1.5 秒后退出"""
         with tempfile.TemporaryDirectory(prefix='vd-test-') as box, mock.patch.object(subprocess.Popen, '__init__', kit.POPEN):
-            data = os.path.join(box, 'VideoDownloader')
+            data = os.path.join(box, 'FetchDeck')
             os.mkdir(data)
             with open(os.path.join(data, 'config.json'), 'w', encoding='utf-8') as f:
                 json.dump(kit.QUIET, f)

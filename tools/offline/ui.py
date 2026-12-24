@@ -2,6 +2,7 @@
 import json
 import os
 import shutil
+import sys
 import tempfile
 import types
 import unittest
@@ -979,7 +980,7 @@ class HelpGuideTest(unittest.TestCase):
             self.assertGreater(len(help_guide.items(help_guide.USAGE, platform)), 10)
             self.assertGreater(len(help_guide.items(help_guide.FAQ, platform)), 10)
             data = json.loads(help_guide.as_json(platform))
-            self.assertEqual(data['qq'], '1139904997')
+            self.assertEqual(data['project'], 'https://github.com/Initail/download-manager')
             # 分组显示：一条不多、一条不少，最常遇到的在最前面
             shown = [tuple(e) for _title, entries in data['groups'] for e in entries]
             self.assertEqual(sorted(shown), sorted(help_guide.items(help_guide.USAGE + help_guide.FAQ, platform)))
@@ -1256,8 +1257,9 @@ class NeutralHooksTest(unittest.TestCase):
 
     def test_danmaku_default_font(self):
         from app import danmaku
-        self.assertEqual(danmaku.DEFAULT_FONT, 'Microsoft YaHei')
-        self.assertIn('Style: Danmaku,Microsoft YaHei,', danmaku.to_ass([]))
+        expected = 'PingFang SC' if sys.platform == 'darwin' else 'Microsoft YaHei'
+        self.assertEqual(danmaku.DEFAULT_FONT, expected)
+        self.assertIn(f'Style: Danmaku,{expected},', danmaku.to_ass([]))
         with patch.object(danmaku, 'DEFAULT_FONT', 'CustomCJK'):
             self.assertIn('Style: Danmaku,CustomCJK,', danmaku.to_ass([]))
             self.assertIn('Style: Danmaku,ExplicitFont,', danmaku.to_ass([], font='ExplicitFont'))
@@ -1268,8 +1270,8 @@ class NeutralHooksTest(unittest.TestCase):
         from PySide6.QtWidgets import QApplication
         from app import theme
         QApplication.instance() or QApplication([])
-        self.assertEqual(theme.DEFAULT_SANS, 'Microsoft YaHei UI')
-        self.assertEqual(theme.MONO, 'Consolas')
+        self.assertEqual(theme.DEFAULT_SANS, 'PingFang SC' if sys.platform == 'darwin' else 'Microsoft YaHei UI')
+        self.assertEqual(theme.MONO, 'Menlo' if sys.platform == 'darwin' else 'Consolas')
         with patch.object(theme, 'MONO', 'TestMono'), patch.object(theme, 'SANS', 'TestSans'):
             self.assertIn('font-family: TestMono, "TestSans";', theme.stylesheet())
 
@@ -1296,7 +1298,12 @@ class NeutralHooksTest(unittest.TestCase):
             with patch.object(pan, 'extra_env', lambda: {'PAN_TEST_HOOK': '1'}):
                 eng.start(_TMP)
         self.assertEqual(len(seen_envs), 2)
-        self.assertIsNone(seen_envs[0])
+        if sys.platform == 'darwin':
+            from app import mac_store
+            for env in seen_envs:
+                self.assertEqual(bytes.fromhex(env['PAN_ENGINE_KEY']), mac_store.key('pan'))
+        else:
+            self.assertIsNone(seen_envs[0])
         self.assertEqual(seen_envs[1]['PAN_TEST_HOOK'], '1')
 
     def test_browser_kill_pid_helper(self):
@@ -1311,10 +1318,20 @@ class NeutralHooksTest(unittest.TestCase):
         with patch.object(browser.subprocess, 'run', fake_run):
             browser._kill_pid(123)
             browser._kill_pid(456, force=True)
-        self.assertEqual([c[0] for c in calls], [
-            ['taskkill', '/PID', '123'],
-            ['taskkill', '/F', '/T', '/PID', '456'],
-        ])
+        if sys.platform == 'darwin':
+            self.assertEqual(calls, [])
+            owned = Mock(pid=123)
+            owned.poll.return_value = None
+            with patch.object(browser, '_plain', owned):
+                browser._kill_pid(456, force=True)
+                owned.kill.assert_not_called()
+                browser._kill_pid(123)
+                owned.terminate.assert_called_once()
+        else:
+            self.assertEqual([c[0] for c in calls], [
+                ['taskkill', '/PID', '123'],
+                ['taskkill', '/F', '/T', '/PID', '456'],
+            ])
 
         killed = []
         b = object.__new__(browser.Browser)
@@ -1323,7 +1340,11 @@ class NeutralHooksTest(unittest.TestCase):
         b._port_file = os.path.join(_TMP, 'nonexistent_port_file')
         with patch.object(browser, '_kill_pid', lambda pid, force=False: killed.append((pid, force))):
             b.kill()
-        self.assertEqual(killed, [(789, True)])
+        if sys.platform == 'darwin':
+            b.proc.kill.assert_called_once()
+            b.proc.wait.assert_called_once()
+        else:
+            self.assertEqual(killed, [(789, True)])
 
         killed.clear()
         seq = [[(10, True), (11, False)], [(11, False)]]

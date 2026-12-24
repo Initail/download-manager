@@ -11,16 +11,16 @@ from pathlib import Path
 
 from .runtime import ROOT, Problem, check_local
 
-MANIFEST = '.link-downloader.files.json'
-SERVER = 'link_downloader'
-SKILL = ROOT / 'skills' / 'link-downloader'
+MANIFEST = '.fetchdeck.files.json'
+SERVER = 'fetchdeck'
+SKILL = ROOT / 'skills' / 'fetchdeck'
 CONFLICT = '对话文件夹里的文件刚刚被别的程序改了，或者不是普通文件。原文件都保留着，请再试一次。'
 RULES = """# 下载对话
 
-这里是用户专门用来下载视频、音频和图片的对话文件夹。请用简体中文交流，遵守 link-downloader 技能。
-用户要求“检查下载助手连接”时，只调用 link_downloader 的 get_status，job_id 填 connection，按回执说明版本和软件是否打开。不可查询任务历史、读取本地文件或声称账号有效。
+这里是用户专门用来下载视频、音频和图片的对话文件夹。请用简体中文交流，遵守 fetchdeck 技能。
+用户要求“检查下载助手连接”时，只调用 fetchdeck 的 get_status，job_id 填 connection，按回执说明版本和软件是否打开。不可查询任务历史、读取本地文件或声称账号有效。
 用户仅要总结、翻译、检索、评估或检查安全时不调用下载工具。
-收到裸链接、BV 号或分享文案时，先用 link_downloader 的 inspect_media 解析。仅要求查看时只展示信息。
+收到裸链接、BV 号或分享文案时，先用 fetchdeck 的 inspect_media 解析。仅要求查看时只展示信息。
 没说要存哪一种、要哪个作品的，马上按回执的 next_step 弹出现成的选项让用户点：用你自带的提问工具，参数原样用回执的 ask，点完按 answers 提交。不先列文字菜单，不让用户记编号。
 没有自带的提问工具才调用 choose_download 弹选择表单。返回 awaiting_choice 就把 reply 原样发出去，等用户选。
 用户已经明确指定可用下载方式时可直接提交。只发链接、未回答、只选作品都不能当成确认下载。图集用原图序号。
@@ -57,9 +57,9 @@ def render(command, *, rules=RULES):
     return {
         '.codex/config.toml': toml_config(command).encode(),
         '.mcp.json': json_config(command).encode(),
-        '.agents/skills/link-downloader/SKILL.md': source,
-        '.agents/skills/link-downloader/agents/openai.yaml': (SKILL / 'agents/openai.yaml').read_bytes(),
-        '.claude/skills/link-downloader/SKILL.md': source,
+        '.agents/skills/fetchdeck/SKILL.md': source,
+        '.agents/skills/fetchdeck/agents/openai.yaml': (SKILL / 'agents/openai.yaml').read_bytes(),
+        '.claude/skills/fetchdeck/SKILL.md': source,
         'AGENTS.md': rules.encode(),
         'CLAUDE.md': rules.encode(),
     }

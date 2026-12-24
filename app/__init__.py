@@ -1,2 +1,2 @@
-APP_NAME = '链接解析下载器'
-APP_VERSION = '2.9.5'
+APP_NAME = 'FetchDeck'
+APP_VERSION = '3.0.0'

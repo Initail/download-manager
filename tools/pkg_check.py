@@ -4,7 +4,7 @@
 退出码：有问题 1，没问题 0
 
 - 安卓包：解开里面的 Python（Chaquopy 的 .imy 也是 zip），和项目里的源码编译出来的比；该带的一个不能少，也不能多；
-- 电脑免安装版：和 dist\\链接解析下载器 一个字节一个字节比；两个 exe（软件、AI 助手）里打包的入口和 Python 模块、字体也和源码比；
+- 电脑免安装版：和 dist\\FetchDeck 一个字节一个字节比；两个 exe（软件、AI 助手）里打包的入口和 Python 模块、字体也和源码比；
 - 网盘引擎（Go）：编译时会把当时的提交号写进去，从那以后 pan/ 改过就算不过，所以要先提交、再打包；
 - Kotlin、安装版（setup.exe）拆不开看：只看打好包以后有没有又改过源码。安装版装到电脑上以后，用 --dir 安装位置 和 dist 里的比；
 - 全部内容里找：密钥、用户名、邮箱、手机编号和型号、私人分享链接、测试用的假地址（规则见 no_leak.py）、测试代码。"""
@@ -27,8 +27,8 @@ from no_leak import ROOT
 NOW = re.search(r"APP_VERSION = '([\d.]+)'", open(os.path.join(ROOT, 'app', '__init__.py'), encoding='utf-8').read()).group(1)
 VER = next((a for a in sys.argv[1:] if re.fullmatch(r'\d+\.\d+\.\d+', a)), NOW)
 DIST = output_root(sys.argv[1:])
-FOLDER = os.path.join(DIST, '链接解析下载器')
-APK, ZIP, SETUP = (os.path.join(DIST, 'installer', f'LinkDownloader-{VER}-{x}') for x in ('android.apk', 'windows.zip', 'windows-setup.exe'))
+FOLDER = os.path.join(DIST, 'FetchDeck')
+APK, ZIP, SETUP = (os.path.join(DIST, 'installer', f'FetchDeck-{VER}-{x}') for x in ('android.apk', 'windows.zip', 'windows-setup.exe'))
 PHONE = os.path.join(ROOT, 'android', 'app', 'src', 'main', 'python')
 PHONE_ONLY = {'app.motion_photo'}       # 只有手机版用到的，电脑版不打包
 INSTALLED = {EXE_NAME: 'installed-entry.exe', MCP_NAME: 'installed-mcp.exe'}      # 安装版换用的入口，装好后还叫前面的名字
@@ -252,7 +252,7 @@ def check_setup(path):
             found.append(f'安装版入口 {file}  运行库版本不对或与免安装版代码不一致')
     with open(path, 'rb') as f:
         look('setup.exe', f.read())
-    if os.path.getmtime(path) < os.path.getmtime(os.path.join(FOLDER, 'LinkDownloader.exe')):
+    if os.path.getmtime(path) < os.path.getmtime(os.path.join(FOLDER, 'FetchDeck.exe')):
         found.append('安装版  比 dist 文件夹旧，要重新打包')
     newer('安装版', path, 'installer.iss')
     notes.append('安装版（setup.exe）拆不开，里面的没有比：装到电脑上以后，用 --dir 安装位置 查')
@@ -301,7 +301,7 @@ def check_dir(folder):
 if '--dir' in sys.argv:
     check_dir(sys.argv[sys.argv.index('--dir') + 1])
 else:
-    miss = [p for p in (APK, ZIP, SETUP, os.path.join(FOLDER, 'LinkDownloader.exe')) if not os.path.exists(p)]
+    miss = [p for p in (APK, ZIP, SETUP, os.path.join(FOLDER, 'FetchDeck.exe')) if not os.path.exists(p)]
     if miss:
         sys.exit('没法查，还没打包：' + '、'.join(miss))
     for archive in (APK, ZIP, SETUP):

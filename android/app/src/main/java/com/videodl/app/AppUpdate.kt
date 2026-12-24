@@ -180,7 +180,7 @@ object AppUpdate {
     /** 删掉不比现在新的（已经装好了）。更新的留着：没下完的还能接着下 */
     private fun clean(current: String) {
         dir.listFiles()?.forEach { f ->
-            val v = Regex("""^LinkDownloader-(\d+(?:\.\d+)*)-android\.apk""").find(f.name)?.groupValues?.get(1)
+            val v = Regex("""^FetchDeck-(\d+(?:\.\d+)*)-android\.apk""").find(f.name)?.groupValues?.get(1)
             if (v == null || !newer(v, current)) f.delete()
         }
     }
@@ -448,7 +448,7 @@ fun updateBanner(rel: AppRelease): String = when (AppUpdate.phaseOf(rel)) {
 }
 
 /**
- * 更新窗口（和电脑版同一个结构）：顶部星芒 + 「链接解析下载器 x.y.z」+ 一行灰色小字（当前版本 · 发布日期 · 安装包大小）；
+ * 更新窗口（和电脑版同一个结构）：顶部下载标记 + 「FetchDeck x.y.z」+ 一行灰色小字（当前版本 · 发布日期 · 安装包大小）；
  * 中间是按「新功能 / 改进 / 修复」分组的更新内容，内容多时在窗口里滚动，不截断；
  * 底部跟着 [AppUpdate] 走到哪一步变：下载并安装 → 进度 → 安装；下不成时可以重试或者用浏览器下载。
  * 横屏、分屏、系统字体调得很大时地方不够：说明（[UpdateStatus]）挪到滚动区最上面，按钮始终看得见。
@@ -470,7 +470,7 @@ internal fun AppUpdateDialog(vm: MainViewModel) {
                     Spark(34.dp)
                     Spacer(Modifier.width(14.dp))
                     Column {
-                        Text("链接解析下载器 ${rel.version}", fontFamily = Serif, fontSize = 21.sp, color = P.text)
+                        Text("FetchDeck ${rel.version}", fontFamily = Serif, fontSize = 21.sp, color = P.text)
                         Text(listOf("当前 ${vm.appVersion}", fmtPublished(rel.published).let { if (it.isEmpty()) "" else "发布于 $it" },
                             if (rel.size > 0) "安装包 ${fmtSize(rel.size)}" else "").filter { it.isNotEmpty() }.joinToString(" · "),
                             fontSize = 12.sp, lineHeight = 17.sp, color = P.text3)

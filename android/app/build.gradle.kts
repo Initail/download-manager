@@ -18,11 +18,11 @@ android {
     ndkVersion = "28.2.13676358"
 
     defaultConfig {
-        applicationId = "com.videodl.app"
+        applicationId = "com.initail.fetchdeck"
         minSdk = 29                 // Android 10+：可以免权限写入「下载」文件夹
         targetSdk = 36
-        versionCode = 25
-        versionName = "2.9.5"
+        versionCode = 26
+        versionName = "3.0.0"
         ndk {
             abiFilters += listOf("arm64-v8a")     // 手机基本都是 arm64，只打这一种，安装包小一半
         }

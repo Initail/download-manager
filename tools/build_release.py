@@ -107,14 +107,17 @@ def new_output(commit):
 
 
 def outputs(out, ver):
-    return tuple(out / 'installer' / f'LinkDownloader-{ver}-{suffix}'
+    return tuple(out / 'installer' / f'FetchDeck-{ver}-{suffix}'
                  for suffix in ('windows-setup.exe', 'windows.zip', 'android.apk'))
 
 
 def setup_stamp(stamp):
     # Inno 的文件描述最多 60 字，给应用名留出位置。完整提交号随 _internal 一起装入。
     commit, _, rest = stamp.partition(' ')
-    return (commit[:12] + ' ' + rest).rstrip()
+    space = 60 - len(FOLDER_NAME) - 2 - len(rest)
+    if space < 7:
+        raise ValueError('安装包描述中没有足够空间保存提交号')
+    return (commit[:min(12, space)] + ' ' + rest).rstrip()
 
 
 def verify(path, stamp):

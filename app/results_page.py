@@ -7,7 +7,7 @@ import shiboken6
 from PySide6.QtCore import QPoint, Qt, QTimer, QUrl
 from PySide6.QtGui import QActionGroup, QDesktopServices, QGuiApplication
 from PySide6.QtWidgets import QFileDialog, QHBoxLayout, QLabel, QSizePolicy, QStackedWidget, QVBoxLayout
-from . import collection, comments, details, logsafe, explain, bilibili, core, greetings, icons, pan, ui
+from . import desktop_files, collection, comments, details, logsafe, explain, bilibili, core, greetings, icons, pan, ui
 from .core import direct_media
 from .episode_dialog import EpisodeDialog
 from .history import VIDEO, video_key
@@ -34,7 +34,7 @@ PRESET_BY_KEY = {k: (name, val, tip) for k, name, val, tip in PRESETS}
 
 class ResultsPage:
     def _new_parse(self):
-        """像 Claude 的「新建」：回到首页（问候语 + 居中输入框）。
+        """像 桌面端 的「新建」：回到首页（问候语 + 居中输入框）。
         之前的解析结果先留着（首页有「回到刚才的解析结果」），在首页解析新链接时才清掉；下载不受影响。"""
         if (self.rows or self.pan_cards or self.tg_cards or self.sniff_card is not None) and not self.fresh:
             self.fresh = True
@@ -89,7 +89,7 @@ class ResultsPage:
         self.parse_stack = QStackedWidget()
         v.addWidget(self.parse_stack, 1)
 
-        # 空状态：星芒 + 衬线问候语 + 居中的输入框
+        # 空状态：下载标记 + 衬线问候语 + 居中的输入框
         empty = clear_widget('page')
         ev = QVBoxLayout(empty)
         ev.setContentsMargins(24, 0, 24, 0)
@@ -100,16 +100,20 @@ class ResultsPage:
         hv.setContentsMargins(0, 0, 0, 0)
         hv.setSpacing(0)
         greet = QHBoxLayout()
-        greet.setSpacing(16)
+        greet.setSpacing(12)
         greet.addStretch(1)
-        self.hero_spark = Spark(42)
+        self.hero_spark = Spark(36)
         greet.addWidget(self.hero_spark)
         self.greeting = label('', 'greeting')
         self._new_greeting()
         greet.addWidget(self.greeting)
         greet.addStretch(1)
         hv.addLayout(greet)
-        hv.addSpacing(24)
+        hv.addSpacing(8)
+        hint = label('粘贴链接开始下载，或把任务交给 Codex', 'meta')
+        hint.setAlignment(Qt.AlignCenter)
+        hv.addWidget(hint)
+        hv.addSpacing(22)
         self.hero_slot = QVBoxLayout()
         self.hero_slot.setSpacing(0)
         hv.addLayout(self.hero_slot)
@@ -126,7 +130,8 @@ class ResultsPage:
                 ('粘贴并解析', 'clipboard', self._paste_and_parse, '解析剪贴板里的链接'),
                 ('打开下载文件夹', 'folder', self._open_dir, ''),
                 ('B站扫码登录', 'tv', self._bili_clicked, '登录后解锁 1080P 高码率 / 4K 等大会员画质'),
-                ('历史记录', 'clock', lambda: self._go('history'), '')):
+                ('历史记录', 'clock', lambda: self._go('history'), ''),
+                ('接入 Codex', 'cube', self._connect_codex, '复制 Agent 接入指令')):
             chip = Chip(text, icon, tip=tip, height=34)
             chip.clicked.connect(slot)
             chips.addWidget(chip)
@@ -246,6 +251,10 @@ class ResultsPage:
             if not has:
                 self._new_greeting()
         self._place_toast()
+
+    def _connect_codex(self):
+        QGuiApplication.clipboard().setText('请按 https://initail.github.io/download-manager/install.md 给当前 Agent 接入 FetchDeck，完成后检查连接。')
+        self.notify('已复制接入指令，粘贴到 Codex 即可', 'ok')
 
     def _new_greeting(self):
         from .gui import greeting
@@ -1199,7 +1208,7 @@ class ResultsPage:
                         f'{when} 下载的：{os.path.basename(recs[0]["filepath"])}',
                         (('取消', None, ''), ('重新下载', 'again', ''), ('打开已有文件', 'open', 'primary')), width=520)
         if choice == 'open':
-            os.startfile(recs[0]['filepath'])
+            desktop_files.open_item(recs[0]['filepath'])
         return True if choice == 'again' else None
 
     def _download_section(self, token):

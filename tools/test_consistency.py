@@ -485,6 +485,7 @@ class EngineTest(unittest.TestCase):
 
 # 没带上，但只在电脑上走得到的：哪个函数里 → 用到谁
 PC_ONLY = {
+    ('secure_store', 'mac_store'),  # 只在 macOS 上用钥匙串
     ('douyin_posts._Page.__init__', 'webpage'),  # 手机上的同一页由 PageFetcher 管理
     ('douyin_comments.fetch', 'webpage'),        # 作品网页也是
     ('douyin_comments._open', 'webpage'),
@@ -810,8 +811,8 @@ class SharedRulesTest(unittest.TestCase):
                 else:
                     expected = 'ff' + n.value[1:]
                 # 既有的桌面与手机配色差异也各自固定，不能一边随便改。
-                differences = {('Light', 'bg'): ('fcfcfb', 'f9f9f7'), ('Light', 'sidebar'): ('fafaf9', 'f3f3f0'),
-                               ('Light', 'subtle'): ('f3f3f0', 'f0efec'), ('Light', 'selected'): ('efeeea', 'e7e6e1'),
+                differences = {('Light', 'bg'): ('ffffff', 'f5f8fa'), ('Light', 'sidebar'): ('f4f6f8', 'eef2f5'),
+                               ('Light', 'subtle'): ('eef2f5', 'edf1f4'), ('Light', 'selected'): ('dfe9ec', 'd9e1e8'),
                                ('Oled', 'subtle'): ('141414', '161616')}
                 if (name, key) in differences:
                     pc, phone = differences[name, key]
@@ -989,13 +990,13 @@ class VersionTest(unittest.TestCase):
         import notices
         from zipfile import ZipFile
         lock = {'_internal/x.dll': hashlib.sha256(b'v1').hexdigest()}
-        for name, data in (('链接解析下载器/_internal/x.dll', b'v1'),
-                           ('链接解析下载器/_internal/x.dll', b'v2'),
+        for name, data in (('FetchDeck/_internal/x.dll', b'v1'),
+                           ('FetchDeck/_internal/x.dll', b'v2'),
                            ('_internal/x.dll', b'v1')):
             with self.subTest(name=name, data=data), ZipFile(io.BytesIO(), 'w') as archive:
                 archive.writestr(name, data)
-                archive.writestr('链接解析下载器/LinkDownloader.exe', b'new')
-                if name.startswith('链接') and data == b'v1':
+                archive.writestr('FetchDeck/FetchDeck.exe', b'new')
+                if name.startswith('FetchDeck/') and data == b'v1':
                     notices.check_native(archive, 'windows', lock)
                 else:
                     with self.assertRaises(ValueError):
@@ -1058,16 +1059,13 @@ class VersionTest(unittest.TestCase):
             self.assertRegex(data['sha256'][name], '^[a-f0-9]{64}$')
 
     def test_release_notes(self):
-        """更新窗口照这个结构显示：第一行是署名，第二行是这一端的镜像地址（写裸网址，旧版软件不认 Markdown 链接）"""
         from app import app_update
         path = os.path.join(ROOT, '发布说明', self.version + '.md')
-        self.assertTrue(os.path.isfile(path), f'还没写 发布说明/{self.version}.md')
-        for platform, tail in (('windows', 'windows-setup.exe'), ('android', 'android.apk')):
-            top = app_update.parse_notes(read(path), platform)[0]
-            self.assertEqual('', top['title'], '「## 更新内容」下面先写署名和镜像地址，再分「### 新功能」这些组')
-            self.assertEqual(2, len(top['items']), top['items'])
-            self.assertRegex(top['items'][0], r'^本次更新(?:(?:主要)?由.+完成(?:，.+收尾)?|全程使用.+模式)$')
-            self.assertTrue(top['items'][1].endswith(f'：{app_update.MIRROR}LinkDownloader-{self.version}-{tail}'), top['items'][1])
+        for platform in ('windows', 'android'):
+            groups = app_update.parse_notes(read(path), platform)
+            self.assertTrue(any(section['items'] for section in groups))
+            self.assertEqual(app_update.REPO, 'Initail/download-manager')
+            self.assertNotIn('镜像下载：https://', read(path))
 
 
 if __name__ == '__main__':

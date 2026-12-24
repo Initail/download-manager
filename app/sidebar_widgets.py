@@ -23,7 +23,7 @@ class _NavFilter(QObject):
 
 
 class AccountButton(ui._HoverButton):
-    """侧边栏左下角：头像 + 名字 + B站状态，点击弹出菜单（像 Claude 的账号菜单）。"""
+    """侧边栏左下角：头像 + 名字 + B站状态，点击弹出菜单。"""
 
     def __init__(self, parent=None):
         super().__init__(parent)

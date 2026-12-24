@@ -2,6 +2,7 @@
 
 B站登录、网站 Cookie 这类能直接当成账号用的东西不落明文：
 - Windows：用系统的 DPAPI 加密，只有当前 Windows 用户能解开（和谷歌云盘令牌、网盘账号同一种做法）。
+- macOS：使用登录钥匙串保存密钥，由 mac_store 加密。
 - 安卓：android_bridge 启动时用 set_backend() 装上 Kotlin 端的加解密（密钥在 Android Keystore 里，导不出来）。
 文件格式：4 字节标记 + 密文。读出来只放在内存里，不写临时文件。
 """
@@ -9,6 +10,7 @@ import ctypes
 import http.cookiejar
 import json
 import os
+import sys
 import threading
 
 from . import fsutil
@@ -24,6 +26,11 @@ def set_backend(protect_fn, unprotect_fn):
     """安卓：换成 Keystore 的加解密。"""
     global _backend
     _backend = (protect_fn, unprotect_fn)
+
+
+if sys.platform == 'darwin':
+    from . import mac_store
+    set_backend(mac_store.protect, mac_store.unprotect)
 
 
 # ---------------------------------------------------------------- DPAPI（只有当前 Windows 用户能解开）
@@ -148,7 +155,7 @@ def parse_cookies(text):
 
 
 def dump_cookies(cookies):
-    lines = [_HEADER, '# 由链接解析下载器保存\n\n']
+    lines = [_HEADER, '# 由FetchDeck保存\n\n']
     for c in cookies:
         name, value = (c.name, c.value) if c.value is not None else ('', c.name)
         prefix = '#HttpOnly_' if c.has_nonstandard_attr('HttpOnly') else ''

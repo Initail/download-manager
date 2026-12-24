@@ -17,6 +17,8 @@ import subprocess
 import sys
 import zipfile
 
+PUBLIC_RULES_ONLY = __name__ == '__main__' and sys.argv[1:] == ['--public']
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NOTES = os.path.join(ROOT, '开发交接')
 RULES = {               # 谁的东西里都不该有的，写在这里没关系
@@ -50,6 +52,8 @@ def read(path):
 
 def rules():
     """全部规则：{名字: 正则}"""
+    if PUBLIC_RULES_ONLY:
+        return dict(RULES)
     path = os.path.join(NOTES, '私人字样.txt')
     if not os.path.isfile(path):
         raise NoList(f'没有 {path}，不知道哪些是私人的字样（要写什么见 tools/no_leak.py 开头）')
@@ -84,6 +88,8 @@ def link_ids(text):
 
 def private_links():
     """用户自己的测试链接里的编号：代码、安装包、文档里都不能出现"""
+    if PUBLIC_RULES_ONLY:
+        return set()
     whole = os.path.join(NOTES, '测试链接汇总.md')
     if not os.path.isfile(whole):
         raise NoList(f'没有 {whole}，不知道哪些是私人的分享链接')
@@ -179,6 +185,8 @@ def check_git(public='origin/main'):
 
 def main():
     files = published()
+    if PUBLIC_RULES_ONLY:
+        print('公开规则模式。未加载开发者个人名单和历史测试链接。')
     try:
         bad = check(files)
         more, commits = check_git()
@@ -186,7 +194,7 @@ def main():
         sys.exit(f'没法查：{e}')
     if bad or more:
         sys.exit(f'有 {len(bad) + len(more)} 处不该公开的东西：\n  ' + '\n  '.join(bad + more))
-    print(f'{len(files)} 个文件、{commits} 个没推送的提交，没有不该公开的东西')
+    print(f'{len(files)} 个文件、{commits} 个没推送的提交，所选规则未命中')
 
 
 if __name__ == '__main__':

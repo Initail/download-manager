@@ -5,9 +5,11 @@ import glob
 import itertools
 import os
 import re
+import sys
 import threading
 import time
 import traceback
+import unicodedata
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from .. import danmaku, fastdl, ffprog, fragfix, core
@@ -810,7 +812,12 @@ class DownloadManager:
         接着下、重新下载、补下别的几张，还用这篇原来的那个"""
         single, key = paths[0] == target, video_key(task.video.info)
         stem, ext = os.path.splitext(target) if single else (target, '')
-        fold = os.path.normcase         # Windows 上只差大小写的是同一个
+        def fold(path):
+            # macOS 常用卷不区分大小写和 Unicode 组合形式，文件还没创建时也要预留名字。
+            if sys.platform == 'darwin':
+                return unicodedata.normalize('NFD', path).casefold()
+            return os.path.normcase(path)
+
         names = re.compile(re.escape(fold(stem)) + r'( \(\d+\))?')
 
         def bare(path):         # 占着这几个名字里的哪一个，都不是就返回 ''

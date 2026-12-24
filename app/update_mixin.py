@@ -166,6 +166,8 @@ class UpdateMixin:
         """启动时（软件一直开着时每 12 小时）在后台看一下 GitHub 上有没有软件新版本；失败不打扰。
         查到了也不弹窗：只在侧边栏左下角出现一条「新版本 x.y.z · 查看」，点开才显示更新窗口。
         clean：顺便删掉用不上的旧安装包（只在启动时做：开着的软件可能正在下载新安装包）。"""
+        if sys.platform == 'darwin':
+            return
         from . import app_update, update_ui
         proxy = (self.settings.proxy or '').strip()
         self._app_checked = time.time()
@@ -215,7 +217,7 @@ class UpdateMixin:
     def _update_busy_count(self):
         pc = self._pan_counts()
         active = sum(t.status in (core.RUNNING, core.MERGING, core.QUEUED) for t in self.manager.tasks) + len(self._talks())
-        return active + pc['running'] + pc['queued'] + (self.cloud.pending() if self.cloud else 0) + self.ai.pending(everyone=True)
+        return active + pc['running'] + pc['queued'] + (self.cloud.pending() if self.cloud else 0) + (self.ai.pending(everyone=True) if self.ai else 0)
 
     def _install_update(self, path, rel):
         """退出前再确认任务、安装位置和文件内容。任何一步没通过都留在原版。"""
