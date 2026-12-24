@@ -31,8 +31,10 @@ def source():
         run('git', 'clone', '--depth', '1', '--branch', 'main', URL, root)
     else:
         origin = subprocess.check_output(['git', '-C', root, 'remote', 'get-url', 'origin'], text=True).strip()
-        if origin != URL or subprocess.check_output(['git', '-C', root, 'status', '--porcelain']):
+        branch = subprocess.check_output(['git', '-C', root, 'branch', '--show-current'], text=True).strip()
+        if origin != URL or branch != 'main' or subprocess.check_output(['git', '-C', root, 'status', '--porcelain']):
             raise SystemExit('安装目录已有其他项目或本地改动，已保留。')
+        run('git', '-C', root, 'pull', '--ff-only', 'origin', 'main')
     return root
 
 
@@ -98,7 +100,7 @@ def register(client, root, command):
             raise SystemExit('已有其他 fetchdeck 服务，未覆盖。')
     else:
         if not any(t in (old.stderr + old.stdout).lower() for t in ('no mcp server', 'not found', 'does not exist', 'no server')):
-            raise SystemExit('无法确认 MCP 配置状态，请先检查客户端配置。')
+            raise SystemExit(f'{client} mcp get 失败（退出码 {old.returncode}），未改动客户端。请检查 CLI 或改用 json 模式。')
         scope = [] if codex else ['--scope', 'user', '--transport', 'stdio']
         run(cli, 'mcp', 'add', *scope, NAME, '--', *command)
     if not dest.exists():
